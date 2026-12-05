@@ -202,10 +202,13 @@ function parseKeyValueLines(text) {
 }
 
 function inferRawGithubBase(downloadUrl) {
-	const match = String(downloadUrl || "").match(
-		/^(https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+)\/[^?#]+\.zip(?:[?#].*)?$/i,
+	const value = String(downloadUrl || "");
+	const github = value.match(
+		/^(https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+\/.*)\/[^/?#]+\.zip(?:[?#].*)?$/i,
 	);
-	return match ? match[1] : "";
+	if (github) return github[1];
+	const generic = value.match(/^(https?:\/\/.*)\/[^/?#]+\.zip(?:[?#].*)?$/i);
+	return generic ? generic[1] : "";
 }
 
 function normalizeGithubUrl(url) {
