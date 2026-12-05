@@ -1,4 +1,4 @@
-const PLUGINS = [
+const DEFAULT_PLUGINS = [
 	{
 		id: "mrjeffagency.templates",
 		name: "Templates",
@@ -11,6 +11,7 @@ const PLUGINS = [
 		keywords: ["templates", "starter", "scaffold", "boilerplate", "project"],
 		license: "MIT",
 		repository: "https://github.com/MrJeffAgency/Templates_plugin.git",
+		download: "https://raw.githubusercontent.com/MrJeffAgency/Templates_plugin/main/Templates_plugin.zip",
 		downloads: 0,
 		votes_up: 0,
 		votes_down: 0,
@@ -21,34 +22,22 @@ const PLUGINS = [
 	},
 ];
 
-const PLUGIN_DETAILS = {
-	"mrjeffagency.templates": {
-		...PLUGINS[0],
-		readme:
-			"# Templates\n\nA project template generator for mja-edited.\n\n## Remote install\n\n```text\nhttps://raw.githubusercontent.com/MrJeffAgency/Templates_plugin/main/Templates_plugin.zip\n```",
-		files: [],
-		changelogs:
-			"# Changelog\n\n## 1.5.5\n- Templates plugin release for mja-edited.",
-		contributors: [{ name: "MrJeffAgency", role: "Developer", github: "MrJeffAgency" }],
-	},
-};
-
 function json(data, status = 200) {
 	return new Response(JSON.stringify(data), {
 		status,
 		headers: {
 			"content-type": "application/json; charset=utf-8",
 			"access-control-allow-origin": "*",
-			"cache-control": "public, max-age=300",
+			"cache-control": "no-store",
 		},
 	});
 }
 
-function text(data, status = 200) {
-	return new Response(data, {
+function html(content, status = 200) {
+	return new Response(content, {
 		status,
 		headers: {
-			"content-type": "text/plain; charset=utf-8",
+			"content-type": "text/html; charset=utf-8",
 			"access-control-allow-origin": "*",
 		},
 	});
@@ -62,17 +51,87 @@ function normalize(value) {
 	return String(value || "").toLowerCase().trim();
 }
 
-function filterPlugins(url) {
+function asArray(value) {
+	return Array.isArray(value) ? value : [];
+}
+
+async function readCatalog(env) {
+	if (!env.PLUGINS_KV) return [...DEFAULT_PLUGINS];
+	const raw = await env.PLUGINS_KV.get("catalog", "json");
+	if (!Array.isArray(raw) || raw.length === 0) return [...DEFAULT_PLUGINS];
+	return raw;
+}
+
+async function writeCatalog(env, catalog) {
+	if (!env.PLUGINS_KV) throw new Error("PLUGINS_KV binding is not configured");
+	await env.PLUGINS_KV.put("catalog", JSON.stringify(catalog));
+}
+
+function sanitizePlugin(input, existing) {
+	const plugin = { ...(existing || {}) };
+	const fields = [
+		"id",
+		"name",
+		"version",
+		"icon",
+		"author",
+		"author_github",
+		"author_verified",
+		"description",
+		"keywords",
+		"license",
+		"repository",
+		"download",
+		"downloads",
+		"votes_up",
+		"votes_down",
+		"comment_count",
+		"min_version_code",
+		"supported_editor",
+		"price",
+		"readme",
+		"changelogs",
+		"contributors",
+		"files",
+	];
+	for (const field of fields) {
+		if (input[field] !== undefined) plugin[field] = input[field];
+	}
+	plugin.id = String(plugin.id || "").trim();
+	plugin.name = String(plugin.name || plugin.id).trim();
+	plugin.version = String(plugin.version || "1.0.0").trim();
+	plugin.download = String(plugin.download || plugin.source || "").trim();
+	plugin.icon = String(plugin.icon || "").trim();
+	plugin.author = String(plugin.author || "Unknown").trim();
+	plugin.keywords = asArray(plugin.keywords);
+	plugin.supported_editor = String(plugin.supported_editor || "cm,ace");
+	plugin.price = Number(plugin.price || 0);
+	plugin.downloads = Number(plugin.downloads || 0);
+	plugin.votes_up = Number(plugin.votes_up || 0);
+	plugin.votes_down = Number(plugin.votes_down || 0);
+	plugin.comment_count = Number(plugin.comment_count || 0);
+	plugin.min_version_code = Number(plugin.min_version_code || 290);
+	if (!plugin.id) throw new Error("Plugin id is required");
+	if (!plugin.download) throw new Error("Plugin download URL is required");
+	return plugin;
+}
+
+function filterPlugins(catalog, url) {
 	const name = normalize(url.searchParams.get("name"));
 	const orderBy = normalize(url.searchParams.get("orderBy"));
 	const page = Math.max(1, Number(url.searchParams.get("page") || 1));
 	const limit = Math.max(1, Math.min(100, Number(url.searchParams.get("limit") || 20)));
 	const explore = normalize(url.searchParams.get("explore"));
 
-	let items = [...PLUGINS];
+	let items = [...catalog];
 	if (name) {
 		items = items.filter((plugin) => {
-			const haystack = [plugin.name, plugin.id, plugin.description, ...(plugin.keywords || [])]
+			const haystack = [
+				plugin.name,
+				plugin.id,
+				plugin.description,
+				...(plugin.keywords || []),
+			]
 				.map(normalize)
 				.join(" ");
 			return haystack.includes(name);
@@ -93,13 +152,153 @@ function filterPlugins(url) {
 	return items.slice(start, start + limit);
 }
 
+function isAdmin(request, env) {
+	const token = env.ADMIN_TOKEN;
+	if (!token) return false;
+	const header = request.headers.get("authorization") || "";
+	return header === `Bearer ${token}`;
+}
+
+async function handleAdminUpsert(request, env) {
+	if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
+	const body = await request.json();
+	const catalog = await readCatalog(env);
+	const existing = catalog.find((plugin) => plugin.id === body.id);
+	const plugin = sanitizePlugin(body, existing);
+	const next = catalog.filter((item) => item.id !== plugin.id);
+	next.unshift(plugin);
+	await writeCatalog(env, next);
+	return json({ ok: true, plugin });
+}
+
+async function handleAdminDelete(request, env, id) {
+	if (!isAdmin(request, env)) return json({ error: "Unauthorized" }, 401);
+	const catalog = await readCatalog(env);
+	const next = catalog.filter((item) => item.id !== id);
+	await writeCatalog(env, next);
+	return json({ ok: true, id, removed: catalog.length !== next.length });
+}
+
+async function telegramSend(env, chatId, text) {
+	const token = env.TELEGRAM_BOT_TOKEN;
+	if (!token) return;
+	await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+		method: "POST",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify({ chat_id: chatId, text }),
+	});
+}
+
+function parseKeyValueLines(text) {
+	const result = {};
+	for (const line of String(text || "").split(/\r?\n/)) {
+		const index = line.indexOf("=");
+		if (index === -1) continue;
+		const key = line.slice(0, index).trim();
+		const value = line.slice(index + 1).trim();
+		if (key) result[key] = value;
+	}
+	return result;
+}
+
+async function handleTelegram(request, env, secret) {
+	if (!env.TELEGRAM_WEBHOOK_SECRET || secret !== env.TELEGRAM_WEBHOOK_SECRET) {
+		return json({ error: "Unauthorized" }, 401);
+	}
+	const update = await request.json();
+	const message = update.message || update.edited_message;
+	if (!message) return json({ ok: true });
+
+	const chatId = message.chat?.id;
+	const fromId = String(message.from?.id || "");
+	const adminChatId = String(env.TELEGRAM_ADMIN_CHAT_ID || "");
+	const text = String(message.text || message.caption || "").trim();
+
+	if (!adminChatId || fromId !== adminChatId) {
+		if (chatId) await telegramSend(env, chatId, "Unauthorized.");
+		return json({ ok: true });
+	}
+
+	if (text === "/start" || text === "/help") {
+		await telegramSend(
+			env,
+			chatId,
+			[
+				"mja-edited plugin admin",
+				"",
+				"Commands:",
+				"/list",
+				"/remove <plugin.id>",
+				"/addjson <json>",
+				"",
+				"Or send /add followed by key=value lines:",
+				"id=...",
+				"name=...",
+				"version=1.0.0",
+				"download=https://.../plugin.zip",
+				"icon=https://.../icon.png",
+				"description=...",
+			].join("\n"),
+		);
+		return json({ ok: true });
+	}
+
+	if (text === "/list") {
+		const catalog = await readCatalog(env);
+		const lines = catalog.length
+			? catalog.map((plugin) => `${plugin.id} — ${plugin.name} v${plugin.version}`)
+			: ["No plugins."];
+		await telegramSend(env, chatId, lines.join("\n"));
+		return json({ ok: true });
+	}
+
+	if (text.startsWith("/remove ")) {
+		const id = text.slice("/remove ".length).trim();
+		const catalog = await readCatalog(env);
+		await writeCatalog(env, catalog.filter((plugin) => plugin.id !== id));
+		await telegramSend(env, chatId, `Removed: ${id}`);
+		return json({ ok: true });
+	}
+
+	if (text.startsWith("/addjson ")) {
+		const payload = JSON.parse(text.slice("/addjson ".length));
+		const catalog = await readCatalog(env);
+		const existing = catalog.find((plugin) => plugin.id === payload.id);
+		const plugin = sanitizePlugin(payload, existing);
+		await writeCatalog(env, [plugin, ...catalog.filter((item) => item.id !== plugin.id)]);
+		await telegramSend(env, chatId, `Saved: ${plugin.id} v${plugin.version}`);
+		return json({ ok: true });
+	}
+
+	if (text.startsWith("/add")) {
+		const body = text.replace(/^\/add\s*/, "");
+		const payload = parseKeyValueLines(body);
+		if (!payload.id || !payload.download) {
+			await telegramSend(env, chatId, "Missing id or download. Send /help for format.");
+			return json({ ok: true });
+		}
+		if (payload.keywords) {
+			payload.keywords = payload.keywords.split(",").map((item) => item.trim()).filter(Boolean);
+		}
+		const catalog = await readCatalog(env);
+		const existing = catalog.find((plugin) => plugin.id === payload.id);
+		const plugin = sanitizePlugin(payload, existing);
+		await writeCatalog(env, [plugin, ...catalog.filter((item) => item.id !== plugin.id)]);
+		await telegramSend(env, chatId, `Saved: ${plugin.id} v${plugin.version}`);
+		return json({ ok: true });
+	}
+
+	await telegramSend(env, chatId, "Unknown command. Send /help.");
+	return json({ ok: true });
+}
+
 export default {
-	async fetch(request) {
+	async fetch(request, env) {
 		if (request.method === "OPTIONS") {
 			return new Response(null, {
 				headers: {
 					"access-control-allow-origin": "*",
-					"access-control-allow-methods": "GET,POST,OPTIONS",
+					"access-control-allow-methods": "GET,POST,DELETE,OPTIONS",
 					"access-control-allow-headers": "content-type,authorization,x-auth-token",
 				},
 			});
@@ -108,23 +307,24 @@ export default {
 		const url = new URL(request.url);
 		const path = url.pathname.replace(/\/+$/, "") || "/";
 
-		if (path === "/" ) {
-			return new Response(
-				`<!doctype html><meta charset="utf-8"><title>mja-edited API</title><style>body{font-family:system-ui;margin:40px;line-height:1.5}code{background:#f4f4f4;padding:2px 4px;border-radius:4px}</style><h1>mja-edited API</h1><p>Read-only plugin catalog API is running.</p><ul><li><a href="/api/status">/api/status</a></li><li><a href="/api/plugins">/api/plugins</a></li></ul>`,
-				{headers:{"content-type":"text/html; charset=utf-8","access-control-allow-origin":"*"}},
+		if (path === "/") {
+			return html(
+				`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>mja-edited API</title><style>body{font-family:system-ui;margin:40px;line-height:1.5;max-width:720px}code{background:#f4f4f4;padding:2px 5px;border-radius:4px}</style><h1>mja-edited API</h1><p>Read-only plugin catalog API is running.</p><ul><li><a href="/api/status">/api/status</a></li><li><a href="/api/plugins">/api/plugins</a></li></ul><p>Admin updates use <code>/api/admin/plugins</code> (Bearer token) or a Telegram bot webhook.</p>`,
 			);
 		}
+
 		if (path === "/api" || path === "/api/status") {
 			return json({ status: "ok", service: "mja-edited-api", mode: "read-only" });
 		}
 
 		if (path === "/api/plugins") {
-			return json(filterPlugins(url));
+			return json(filterPlugins(await readCatalog(env), url));
 		}
 
 		if (path === "/api/plugin") {
-			const orderBy = url.searchParams.get("orderBy");
-			if (orderBy) return json(filterPlugins(url));
+			if (url.searchParams.get("orderBy")) {
+				return json(filterPlugins(await readCatalog(env), url));
+			}
 			return notFound();
 		}
 
@@ -133,26 +333,42 @@ export default {
 			if (rest.startsWith("check-update/")) {
 				return json({ update: false });
 			}
+			if (rest.endsWith("/download")) {
+				const id = decodeURIComponent(rest.slice(0, -"/download".length));
+				const plugin = (await readCatalog(env)).find((item) => item.id === id);
+				if (!plugin?.download) return notFound();
+				const response = await fetch(plugin.download, {
+					headers: { "user-agent": "mja-edited-api" },
+				});
+				return new Response(response.body, {
+					status: response.status,
+					headers: {
+						"content-type": response.headers.get("content-type") || "application/zip",
+						"access-control-allow-origin": "*",
+						"cache-control": "no-store",
+					},
+				});
+			}
 			const id = decodeURIComponent(rest);
-			const plugin = PLUGIN_DETAILS[id];
+			const plugin = (await readCatalog(env)).find((item) => item.id === id);
 			if (!plugin) return notFound();
 			return json(plugin);
 		}
 
-		if (path === "/api/promotions") {
-			return json([]);
+		if (path === "/api/promotions") return json([]);
+		if (path === "/api/faqs") return json([]);
+		if (path === "/api/user") return json({ error: "Authentication not configured" }, 401);
+		if (path === "/api/login") return json({ error: "Authentication not configured" }, 501);
+
+		if (path === "/api/admin/plugins" && request.method === "POST") {
+			return handleAdminUpsert(request, env);
+		}
+		if (path.startsWith("/api/admin/plugins/") && request.method === "DELETE") {
+			return handleAdminDelete(request, env, decodeURIComponent(path.slice("/api/admin/plugins/".length)));
 		}
 
-		if (path === "/api/faqs") {
-			return json([]);
-		}
-
-		if (path === "/api/user") {
-			return json({ error: "Authentication not configured" }, 401);
-		}
-
-		if (path === "/api/login") {
-			return json({ error: "Authentication not configured on this read-only API" }, 501);
+		if (path.startsWith("/telegram/") && request.method === "POST") {
+			return handleTelegram(request, env, path.slice("/telegram/".length));
 		}
 
 		return notFound();
