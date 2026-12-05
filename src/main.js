@@ -241,6 +241,7 @@ async function onDeviceReady() {
 		return true;
 	})();
 	window.mjaedited = mjaedited;
+	window.acode = mjaedited;
 	await adRewards.init();
 	ensureAceCompatApi();
 
