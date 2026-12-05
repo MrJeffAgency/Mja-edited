@@ -242,7 +242,7 @@
 
 - chore(i18n): update strings in hu_hu.json by @summoner001 in https://github.com/mrjeffagency/mja-edited/pull/2171
 - fix: Executor arguments getting ignored by @RohitKushvaha01 in https://github.com/mrjeffagency/mja-edited/pull/2176
-- fix: allow subdomain of mjaedited.app by @deadlyjack in https://github.com/mrjeffagency/mja-edited/pull/2179
+- fix: allow subdomain of mja-edited.app by @deadlyjack in https://github.com/mrjeffagency/mja-edited/pull/2179
 - fix: highlighting issue happening due to state reuse by @bajrangCoder in https://github.com/mrjeffagency/mja-edited/pull/2180
 - i18n(id-id): update strings by @hyperz111 in https://github.com/mrjeffagency/mja-edited/pull/2178
 - feat: polish welcome tab with dynamic shortcuts, dismiss tracking, an… by @deadlyjack in https://github.com/mrjeffagency/mja-edited/pull/2182

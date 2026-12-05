@@ -161,7 +161,7 @@ export default async function Changelog() {
 			if (link.closest("code, pre") || link.childElementCount) continue;
 			const href = link.getAttribute("href");
 			const pull = href.match(
-				/^https:\/\/github\.com\/mja-edited\/mja-edited\/pull\/(\d+)$/,
+				/^https:\/\/github\.com\/mrjeffagency\/mja-edited\/pull\/(\d+)$/,
 			);
 			if (pull && link.textContent === href) link.textContent = `#${pull[1]}`;
 		}

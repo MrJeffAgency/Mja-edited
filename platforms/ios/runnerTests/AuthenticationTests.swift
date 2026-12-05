@@ -230,7 +230,7 @@ final class AuthenticationTests: XCTestCase {
                 HTTPCookieStorage.shared.deleteCookie(cookie)
             }
         }
-        let academy = URL(string: "https://NESTED.Service.MJAEDITED.APP/api/cookie")!
+        let academy = URL(string: "https://NESTED.Service.MJA-EDITED.APP/api/cookie")!
         let parent = HTTPURLResponse(url: academy, statusCode: 200, httpVersion: nil, headerFields: ["Set-Cookie": "\(name)=parent; Domain=.mja-edited.app; Path=/; Secure"])!
         AppAPIHandler.storeCookies(from: parent, credentials: true)
         XCTAssertFalse((HTTPCookieStorage.shared.cookies ?? []).contains { $0.name == name })
@@ -239,9 +239,9 @@ final class AuthenticationTests: XCTestCase {
         XCTAssertEqual((HTTPCookieStorage.shared.cookies(for: academy) ?? []).first { $0.name == name }?.value, "own")
         XCTAssertFalse((HTTPCookieStorage.shared.cookies(for: URL(string: "https://mja-edited.app/api/cookie")!) ?? []).contains { $0.name == name })
         XCTAssertTrue(AppAuthentication.acceptsCookie(for: "mja-edited.app", from: "dev.mja-edited.app"))
-        XCTAssertTrue(AppAuthentication.acceptsCookie(for: "MjaEdited.App", from: "DEV.MJAEDITED.APP"))
-        XCTAssertTrue(AppAuthentication.acceptsCookie(for: "nested.service.mja-edited.app", from: "NESTED.Service.MJAEDITED.APP"))
-        XCTAssertEqual(try AppAuthentication.apiOrigin("https://SERVICE.MJAEDITED.APP"), URL(string: "https://service.mja-edited.app"))
+        XCTAssertTrue(AppAuthentication.acceptsCookie(for: "Mja-Edited.App", from: "DEV.MJA-EDITED.APP"))
+        XCTAssertTrue(AppAuthentication.acceptsCookie(for: "nested.service.mja-edited.app", from: "NESTED.Service.MJA-EDITED.APP"))
+        XCTAssertEqual(try AppAuthentication.apiOrigin("https://SERVICE.MJA-EDITED.APP"), URL(string: "https://service.mja-edited.app"))
         XCTAssertFalse(AppAuthentication.acceptsCookie(for: "mja-edited.app", from: "nested.service.mja-edited.app"))
         XCTAssertFalse(AppAuthentication.acceptsCookie(for: "service.mja-edited.app", from: "nested.service.mja-edited.app"))
         XCTAssertFalse(AppAuthentication.acceptsCookie(for: "other.mja-edited.app", from: "nested.service.mja-edited.app"))

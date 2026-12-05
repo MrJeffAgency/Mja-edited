@@ -127,9 +127,9 @@ test("does not force credentials on lookalikes, malformed hosts or non-API URLs"
 		await window.fetch(url, { cache: "no-store" });
 		expect(transport).toHaveBeenLastCalledWith(url, { cache: "no-store" });
 	}
-	await window.fetch("https://SERVICE.MJAEDITED.APP/api/login");
+	await window.fetch("https://SERVICE.MJA-EDITED.APP/api/login");
 	expect(transport).toHaveBeenLastCalledWith(
-		"https://SERVICE.MJAEDITED.APP/api/login",
+		"https://SERVICE.MJA-EDITED.APP/api/login",
 		{ credentials: "include" },
 	);
 });
