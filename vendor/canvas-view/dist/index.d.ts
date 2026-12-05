@@ -1,0 +1,15 @@
+export { CanvasView, type CanvasViewConfig, type CursorStyle, type CursorBlinking, type FrameStat } from "./view/view";
+export { CanvasTheme, type CanvasThemeSpec, type TokenStyleSpec, darkTheme, lightTheme } from "./view/theme";
+export { computeFling, splinePosition, VelocityTracker } from "./view/spline";
+export type { FontSpec, FontMetrics } from "./core/metrics";
+export type { BackendKind, RenderBackend, DrawPass } from "./core/backend";
+export { parseColor, packRGBA } from "./core/color";
+export { StyleSheetModel, type StyleSource, type PathElement, type Declarations } from "./view/cssresolve";
+export { ThemeCSS, themeCSSOf, cssThemeSpec } from "./view/csstheme";
+export { TouchSelection, clickExtendsSelection, wordRangeAt, type HandleKind, type SelectionMenuEvent, type TouchSelectionConfig } from "./view/touchselect";
+export type { MagnifierConfig } from "./view/magnifier";
+export type { MarkStyle, CanvasWidgetSpec } from "./view/decorations";
+export type { WrapIndent } from "./view/lines";
+export { wordCompletion, wordIndex, completeWords, type WordCompletionConfig } from "./view/words";
+export { syntaxWorker, type SyntaxWorkerLike, type SyntaxWorkerOptions } from "./view/syntaxworker";
+export { parserFingerprint } from "./core/treecodec";

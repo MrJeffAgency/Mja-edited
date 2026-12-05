@@ -1,0 +1,76 @@
+import { type FontMetrics } from "./metrics";
+export interface GlyphEntry {
+    readonly u: number;
+    readonly v: number;
+    readonly w: number;
+    readonly h: number;
+    readonly ox: number;
+    readonly oy: number;
+    readonly cells: number;
+    readonly colored: boolean;
+}
+export declare function roundRectPath(cx: CanvasPath, x: number, y: number, w: number, h: number, radii: number | readonly number[]): void;
+export declare const EMPTY_GLYPH: GlyphEntry;
+export type FontVariant = 0 | 1 | 2 | 3;
+export declare function fontVariant(bold: boolean, italic: boolean): FontVariant;
+export declare const LIGATURE_CHARS: Uint8Array<ArrayBuffer>;
+export declare const MAX_LIGATURE = 160;
+export interface DirtyRect {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+}
+export declare class GlyphAtlas {
+    readonly metrics: FontMetrics;
+    readonly maskColor: string;
+    size: number;
+    readonly maxSize: number;
+    private canvas;
+    private cx;
+    private ascii;
+    private other;
+    private cellCache;
+    private ligs;
+    private ligFont;
+    ligaturesWanted: number;
+    ligatureVersion: number;
+    private shapes;
+    private ligCanvas;
+    private ligCx;
+    ligatures: boolean;
+    private padY;
+    private slotH;
+    private penX;
+    private penY;
+    private dirty;
+    generation: number;
+    sizeVersion: number;
+    uploadedTexels: number;
+    constructor(metrics: FontMetrics, maxTextureSize?: number, maskColor?: string);
+    private context;
+    cellsOf(g: string): number;
+    private measureCells;
+    asciiGlyph(variant: FontVariant, code: number): GlyphEntry;
+    glyph(variant: FontVariant, g: string): GlyphEntry;
+    shape(key: string, w: number, h: number, draw: (cx: OffscreenCanvasRenderingContext2D) => void, colored?: boolean): GlyphEntry;
+    prewarm(variants: readonly FontVariant[], deadline: number): boolean;
+    shapedCells(text: string): number;
+    shapedGlyph(variant: FontVariant, text: string, cells: number): GlyphEntry;
+    ligature(variant: FontVariant, text: string, from: number, to: number): GlyphEntry | null;
+    ligaturesOf(variant: FontVariant): boolean;
+    probeLigatures(): boolean;
+    private shapesOf;
+    static fontsChanged(): void;
+    private shapesDifferently;
+    private rasterizeRun;
+    private rasterize;
+    private markDirty;
+    private grow;
+    clear(): void;
+    get source(): HTMLCanvasElement | OffscreenCanvas;
+    get usedHeight(): number;
+    markAllDirty(): void;
+    takeDirty(): DirtyRect | null;
+    readPremultiplied(r: DirtyRect): Uint8Array;
+}

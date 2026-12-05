@@ -1,0 +1,44 @@
+{
+  "name": "@mja-edited/lsp-client",
+  "version": "6.2.5",
+  "description": "Multi-server language protocol client for CodeMirror",
+  "keywords": [
+    "codemirror",
+    "lsp"
+  ],
+  "license": "MIT",
+  "author": "Marijn Haverbeke <marijn@haverbeke.berlin>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mrjeffagency/mja-edited.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mrjeffagency/mja-edited/issues"
+  },
+  "type": "module",
+  "main": "dist/index.cjs",
+  "dependencies": {
+    "marked": "^15.0.12",
+    "@codemirror/autocomplete": "^6.20.0",
+    "@codemirror/language": "^6.11.0",
+    "@codemirror/lint": "^6.8.5",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.37.0",
+    "@lezer/highlight": "^1.2.1",
+    "vscode-languageserver-protocol": "^3.17.5"
+  },
+  "homepage": "https://github.com/mrjeffagency/mja-edited#readme",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    "import": "./dist/index.js",
+    "require": "./dist/index.cjs"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ]
+}

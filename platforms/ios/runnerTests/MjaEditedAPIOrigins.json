@@ -1,0 +1,110 @@
+[
+  {
+    "origin": "https://mja-edited.app",
+    "accepted": true
+  },
+  {
+    "origin": "https://dev.mja-edited.app",
+    "accepted": true
+  },
+  {
+    "origin": "https://academy.mja-edited.app",
+    "accepted": true
+  },
+  {
+    "origin": "https://service.mja-edited.app",
+    "accepted": true
+  },
+  {
+    "origin": "https://nested.service.mja-edited.app",
+    "accepted": true
+  },
+  {
+    "origin": "https://SERVICE.MJAEDITED.APP",
+    "accepted": true
+  },
+  {
+    "origin": "https://service.mja-edited.app:443",
+    "accepted": true
+  },
+  {
+    "origin": "https://example.com",
+    "accepted": false
+  },
+  {
+    "origin": "https://evilmja-edited.app",
+    "accepted": false
+  },
+  {
+    "origin": "https://.mja-edited.app",
+    "accepted": false
+  },
+  {
+    "origin": "https://.service.mja-edited.app",
+    "accepted": false
+  },
+  {
+    "origin": "https://service..mja-edited.app",
+    "accepted": false
+  },
+  {
+    "origin": "https://service.mja-edited.app.",
+    "accepted": false
+  },
+  {
+    "origin": "http://service.mja-edited.app",
+    "accepted": false
+  },
+  {
+    "origin": "https://service.mja-edited.app:8443",
+    "accepted": false
+  },
+  {
+    "origin": "https://user:password@service.mja-edited.app",
+    "accepted": false
+  },
+  {
+    "origin": "https://mja-edited.app.evil.test",
+    "accepted": false
+  },
+  {
+    "origin": "http://mja-edited.app",
+    "accepted": false
+  },
+  {
+    "origin": "https://mja-edited.app:8443",
+    "accepted": false
+  },
+  {
+    "origin": "https://dev.mja-edited.app.evil.test",
+    "accepted": false
+  },
+  {
+    "origin": "http://dev.mja-edited.app",
+    "accepted": false
+  },
+  {
+    "origin": "https://dev.mja-edited.app:8443",
+    "accepted": false
+  },
+  {
+    "origin": "https://academy.mja-edited.app.evil.test",
+    "accepted": false
+  },
+  {
+    "origin": "https://service%2emja-edited.app",
+    "accepted": true
+  },
+  {
+    "origin": "https://mjaedited%2Eapp",
+    "accepted": true
+  },
+  {
+    "origin": "https://mja-edited.app%2Eevil.test",
+    "accepted": false
+  },
+  {
+    "origin": "https://evil%2Etest%2Emja-edited.app",
+    "accepted": true
+  }
+]

@@ -1,0 +1,4 @@
+module MjaEditedAlpine {
+    header "MjaEditedAlpine.h"
+    export *
+}
