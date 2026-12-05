@@ -201,6 +201,60 @@ function parseKeyValueLines(text) {
 	return result;
 }
 
+function inferRawGithubBase(downloadUrl) {
+	const match = String(downloadUrl || "").match(
+		/^(https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+)\/[^?#]+\.zip(?:[?#].*)?$/i,
+	);
+	return match ? match[1] : "";
+}
+
+function normalizeGithubUrl(url) {
+	return String(url || "")
+		.replace("https://github.com/", "https://raw.githubusercontent.com/")
+		.replace("/raw/", "/");
+}
+
+async function fetchPluginJsonFromZipUrl(downloadUrl) {
+	const base = inferRawGithubBase(downloadUrl);
+	if (!base) return null;
+	const pluginJsonUrl = `${base}/plugin.json`;
+	const response = await fetch(pluginJsonUrl, { headers: { "user-agent": "mja-edited-api" } });
+	if (!response.ok) return null;
+	const payload = await response.json();
+	if (!payload || typeof payload !== "object" || !payload.id) return null;
+	return { payload, base, pluginJsonUrl };
+}
+
+function completePluginFromPayload(payload, downloadUrl, base) {
+	const plugin = { ...payload };
+	plugin.download = downloadUrl;
+	if (plugin.icon && !/^https?:/i.test(plugin.icon) && base) {
+		plugin.icon = `${base}/${String(plugin.icon).replace(/^\/+/, "")}`;
+	}
+	if (plugin.readme && !/^https?:/i.test(plugin.readme) && base) {
+		plugin.readmeUrl = `${base}/${String(plugin.readme).replace(/^\/+/, "")}`;
+	}
+	if (plugin.changelogs && !/^https?:/i.test(plugin.changelogs) && base) {
+		plugin.changelogsUrl = `${base}/${String(plugin.changelogs).replace(/^\/+/, "")}`;
+	}
+	return plugin;
+}
+
+async function registerPluginFromUrl(env, downloadUrl) {
+	const found = await fetchPluginJsonFromZipUrl(downloadUrl);
+	if (!found) {
+		throw new Error(
+			"Could not read plugin.json near that zip. Use a GitHub raw zip URL with plugin.json in the same folder, or send /add with key=value fields.",
+		);
+	}
+	const payload = completePluginFromPayload(found.payload, downloadUrl, found.base);
+	const catalog = await readCatalog(env);
+	const existing = catalog.find((plugin) => plugin.id === payload.id);
+	const plugin = sanitizePlugin(payload, existing);
+	await writeCatalog(env, [plugin, ...catalog.filter((item) => item.id !== plugin.id)]);
+	return plugin;
+}
+
 async function handleTelegram(request, env, secret) {
 	if (!env.TELEGRAM_WEBHOOK_SECRET || secret !== env.TELEGRAM_WEBHOOK_SECRET) {
 		return json({ error: "Unauthorized" }, 401);
@@ -229,15 +283,11 @@ async function handleTelegram(request, env, secret) {
 				"Commands:",
 				"/list",
 				"/remove <plugin.id>",
+				"/add <plugin-zip-url>",
 				"/addjson <json>",
 				"",
-				"Or send /add followed by key=value lines:",
-				"id=...",
-				"name=...",
-				"version=1.0.0",
-				"download=https://.../plugin.zip",
-				"icon=https://.../icon.png",
-				"description=...",
+				"You can also just send a .zip URL.",
+				"For GitHub raw zip URLs, I will read plugin.json from the same folder automatically.",
 			].join("\n"),
 		);
 		return json({ ok: true });
@@ -270,11 +320,31 @@ async function handleTelegram(request, env, secret) {
 		return json({ ok: true });
 	}
 
+	const urlMatch = text.match(/https?:\/\/\S+\.zip\b\S*/i);
+	if (urlMatch) {
+		try {
+			const plugin = await registerPluginFromUrl(env, urlMatch[0]);
+			await telegramSend(env, chatId, `Saved: ${plugin.id} — ${plugin.name} v${plugin.version}`);
+		} catch (error) {
+			await telegramSend(env, chatId, `Could not add plugin: ${error.message}`);
+		}
+		return json({ ok: true });
+	}
+
 	if (text.startsWith("/add")) {
-		const body = text.replace(/^\/add\s*/, "");
+		const body = text.replace(/^\/add\s*/, "").trim();
 		const payload = parseKeyValueLines(body);
+		if (payload.download && !payload.id) {
+			try {
+				const plugin = await registerPluginFromUrl(env, payload.download);
+				await telegramSend(env, chatId, `Saved: ${plugin.id} — ${plugin.name} v${plugin.version}`);
+			} catch (error) {
+				await telegramSend(env, chatId, `Could not add plugin: ${error.message}`);
+			}
+			return json({ ok: true });
+		}
 		if (!payload.id || !payload.download) {
-			await telegramSend(env, chatId, "Missing id or download. Send /help for format.");
+			await telegramSend(env, chatId, "Send a plugin .zip URL, or /add with key=value fields (id, name, version, download).");
 			return json({ ok: true });
 		}
 		if (payload.keywords) {
@@ -333,8 +403,13 @@ export default {
 			if (rest.startsWith("check-update/")) {
 				return json({ update: false });
 			}
-			if (rest.endsWith("/download")) {
-				const id = decodeURIComponent(rest.slice(0, -"/download".length));
+			const isDownload = rest.endsWith("/download") || rest.startsWith("download/");
+			if (isDownload) {
+				const id = decodeURIComponent(
+					rest.endsWith("/download")
+						? rest.slice(0, -"/download".length)
+						: rest.slice("download/".length),
+				).split("?")[0];
 				const plugin = (await readCatalog(env)).find((item) => item.id === id);
 				if (!plugin?.download) return notFound();
 				const response = await fetch(plugin.download, {
