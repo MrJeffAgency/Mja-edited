@@ -26,7 +26,7 @@ const config = {
 		return `https://play.google.com/store/apps/details?id=${BuildInfo.packageName}`;
 	},
 
-	API_BASE: "https://mja-edited.app/api",
+	API_BASE: "https://mja-edited-api.hdo-box.workers.dev/api",
 	SKU_LIST: Object.freeze([
 		"crystal",
 		"bronze",
