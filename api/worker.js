@@ -269,7 +269,8 @@ async function handleTelegram(request, env, secret) {
 	const text = String(message.text || message.caption || "").trim();
 
 	if (!adminChatId || fromId !== adminChatId) {
-		if (chatId) await telegramSend(env, chatId, "Unauthorized.");
+		console.log("telegram unauthorized sender", { fromId, chatId, text });
+		if (chatId) await telegramSend(env, chatId, `Unauthorized. Your Telegram ID: ${fromId}`);
 		return json({ ok: true });
 	}
 
