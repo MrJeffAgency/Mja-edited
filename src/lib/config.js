@@ -1,4 +1,4 @@
-const BASE_URL = "https://mja-edited.app";
+const BASE_URL = "https://github.com/mrjeffagency/mja-edited";
 let hasPro = false;
 
 const config = {
@@ -26,7 +26,7 @@ const config = {
 		return `https://play.google.com/store/apps/details?id=${BuildInfo.packageName}`;
 	},
 
-	API_BASE: `${BASE_URL}/api`,
+	API_BASE: "https://mja-edited.app/api",
 	SKU_LIST: Object.freeze([
 		"crystal",
 		"bronze",
@@ -38,13 +38,13 @@ const config = {
 	LOG_FILE_NAME: "mja-edited.log",
 
 	// Social Links
-	DOCS_URL: "https://docs.mja-edited.app",
+	DOCS_URL: "https://github.com/mrjeffagency/mja-edited#readme",
 	GITHUB_URL: "https://github.com/mrjeffagency/mja-edited",
-	TELEGRAM_URL: "https://t.me/mja_edited",
+	TELEGRAM_URL: "https://t.me/Mjaedited",
 	DISCORD_URL: "https://discord.gg/nDqZsh7Rqz",
 	TWITTER_URL: "https://x.com/mja_edited",
 	INSTAGRAM_URL: "https://www.instagram.com/mja-edited.app/",
-	MJA_URL: "https://mja-edited.app",
+	MJA_URL: "https://github.com/mrjeffagency/mja-edited",
 
 	get HAS_PRO() {
 		return hasPro;

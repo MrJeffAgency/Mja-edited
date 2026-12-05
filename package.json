@@ -5,7 +5,7 @@
   "versionCode": 1029,
   "androidPackageId": "com.mjaedited.app",
   "appleAppId": "app.mjaedited",
-  "description": "Powerful code editor and terminal for IOS and Android",
+  "description": "Powerful code editor and terminal for iOS and Android",
   "scripts": {
     "lang": "node ./dev/lang.js",
     "build": "sh dev/scripts/build.sh",
@@ -23,11 +23,19 @@
     "test:watch": "vitest"
   },
   "keywords": [
+    "mja-edited",
     "mjaedited",
     "android",
-    "editor"
+    "ios",
+    "editor",
+    "code-editor",
+    "ide",
+    "terminal"
   ],
-  "author": "mrjeffagency",
+  "author": {
+    "name": "mrjeffagency",
+    "url": "https://github.com/mrjeffagency"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -36,7 +44,20 @@
   "bugs": {
     "url": "https://github.com/mrjeffagency/mja-edited/issues"
   },
-  "homepage": "https://mja-edited.app",
+  "homepage": "https://github.com/mrjeffagency/mja-edited",
+  "files": [
+    "src",
+    "dev",
+    "docs",
+    "res",
+    "vendor",
+    "readme.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "devDependencies": {
     "@babel/core": "^8.0.1",
     "@babel/generator": "^7.29.8",

@@ -497,8 +497,8 @@ Many font editing software and web-based tools exist for this purpose. Some of t
 ## 🔌 Plugin Development
 
 To create plugins for mja-edited:
-- [Plugin Starter Repository](https://github.com/mrjeffagency/mja-edited-plugin)
-- [Plugin Documentation](https://docs.mja-edited.app/)
+- [Plugin Starter Repository](https://github.com/MrJeffAgency/mja-edited-plugin)
+- [Plugin Documentation](https://github.com/MrJeffAgency/mja-edited-plugin#readme)
 
 ### iOS Alpine terminal
 

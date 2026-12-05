@@ -46,7 +46,7 @@ Extend mja-edited with plugins from the in-app Plugin Store:
 
 OPEN SOURCE
 
-mja-edited is free and open source under the MIT license. Source code is available at github.com/mrjeffagency/mja-edited. Documentation and community links are available at mja-edited.app.
+mja-edited is free and open source under the MIT license. Source code and community links are available at https://github.com/mrjeffagency/mja-edited.
 
 Pro version is available with ad removal and premium themes. In-app purchases may vary by region.
 

@@ -1,10 +1,17 @@
 # mja-edited - Code Editor for Android and iOS
 
 <p align="center">
-  <img src='res/logo_1.png' width='250'>
+  <img src="res/logo.png" width="220" alt="mja-edited">
 </p>
 
-[![](https://img.shields.io/endpoint?logo=telegram&label=mja-edited&style=flat&url=https%3A%2F%2Fmja-edited.app%2Fapi%2Ftelegram-members-count)](https://t.me/mja_edited) [![](https://dcbadge.limes.pink/api/server/https://discord.gg/vVxVWYUAWD?style=flat)](https://discord.gg/vVxVWYUAWD)
+<p align="center">
+  <img src="res/app-preview.jpg" width="760" alt="mja-edited editor preview">
+</p>
+
+<p align="center">
+  <a href="https://t.me/Mjaedited"><img src="https://img.shields.io/badge/Telegram-Join-2CA5E0?logo=telegram&logoColor=white" alt="Telegram"></a>
+  <a href="https://discord.gg/vVxVWYUAWD"><img src="https://dcbadge.limes.pink/api/server/https://discord.gg/vVxVWYUAWD?style=flat" alt="Discord"></a>
+</p>
 
 ## • Overview
 
@@ -27,6 +34,8 @@ mja-edited is a web app running in a native WebView shell, with its own native s
 You can get mja-edited Editor from popular platforms:
 
 [<img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" alt="Get it on Google Play" height="60">](https://play.google.com/store/apps/details?id=com.mjaedited.appfree) [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="60"/>](https://www.f-droid.org/packages/com.mjaedited.app/) [<img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="Download on the App Store" height="40">](https://apps.apple.com/app/id6815644799)
+
+You can also download the latest test build directly from the [debug APK release](https://github.com/mrjeffagency/mja-edited/releases/tag/v1.13.8-debug).
 
 ## • Project Structure
 
@@ -79,9 +88,9 @@ The iOS terminal runs ARM64 Alpine Linux in an emulator behind the same terminal
 
 ## • Developing a Plugin for mja-edited
 
-For comprehensive documentation on creating plugins for mja-edited Editor, visit the [repository](https://github.com/mrjeffagency/mja-edited-plugin).
+For comprehensive documentation on creating plugins for mja-edited Editor, visit the [repository](https://github.com/mrjeffagency/mja-edited).
 
-For plugin development information, refer to: [mja-edited Plugin Documentation](https://docs.mja-edited.app/)
+For plugin development information, refer to the [mja-edited plugin documentation](https://github.com/mrjeffagency/mja-edited#readme).
 
 ## Star History
 
