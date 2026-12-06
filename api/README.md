@@ -113,6 +113,6 @@ Notes:
 - The bot reads `plugin.json` from inside the zip. A `plugin.json` next to the zip also works.
 - The `download` URL must be a public zip (GitHub raw, release asset, or other host). Telegram file URLs expire.
 - `/release` replies with the latest GitHub release URL and posts it to the channel (`TELEGRAM_CHANNEL_ID`, default `@Mjaedited`). The bot must be an admin in that channel with the "Post messages" permission.
-- `/remove` and `/delete` accept either a plugin id or the exact zip URL used when the plugin was added.
+- `/remove` and `/delete` accept either a plugin id or the plugin zip URL. Query strings and `github.com/.../raw/...` links are normalized, and the bot falls back to reading `plugin.json` from the zip.
 - `GET /api/plugin/:id/download` increments the plugin's `downloads` count.
 - For zip file uploads to be stored automatically, add R2 storage and an upload flow (not included in this minimal version).

@@ -157,6 +157,9 @@ function sanitizePlugin(input, existing) {
 	} else {
 		plugin.author = String(author || "Unknown").trim();
 	}
+	if (plugin.min_version_code === undefined && input.minVersionCode !== undefined) {
+		plugin.min_version_code = Number(input.minVersionCode);
+	}
 	plugin.keywords = asArray(plugin.keywords);
 	plugin.supported_editor = String(plugin.supported_editor || "cm,ace");
 	plugin.price = Number(plugin.price || 0);
