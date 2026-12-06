@@ -35,7 +35,7 @@ Bot commands:
 | Live Server (`liveserver`) | 2.1.3 | HACKESOFICE | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/liveserver/liveserver.zip` |
 | AI Agent (`mrjeffagency.aiagentpro`) | 2.2.1 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.aiagentpro.zip` |
 | Avoid AI Writing (`mrjeffagency.avoid-ai-writing`) | 3.40.9 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.avoid-ai-writing.zip` |
-| Live Share URL (`mrjeffagency.liveshare`) | 1.0.3 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.liveshare.zip` |
+| Live Share URL (`mrjeffagency.liveshare`) | 1.0.3 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/liveshare-workersdev-plugin-1.0.zip` |
 | LocalAI (`mrjeffagency.localai`) | 1.6.0 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.localai.zip` |
 | MJA-AI (`MrJeffAgency.MJA_AI`) | 1.6.0 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/MrJeffAgency.MJA_AI.zip` |
 | Notes (`mrjeffagency.notes`) | 1.2.0 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.notes/mrjeffagency.notes.zip` |
