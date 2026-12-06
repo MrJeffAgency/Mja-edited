@@ -11,7 +11,7 @@ Bot commands:
 - `/remove <plugin.id>` — remove a plugin
 - `/release` — send the latest GitHub release URL
 
-## Plugins (30)
+## Plugins (29)
 
 | Plugin | Version | Author | URL to send |
 | --- | --- | --- | --- |
@@ -34,7 +34,6 @@ Bot commands:
 | Github Manager (`dev.rugved.githubmanager`) | 1.2.4 | Rugved | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/dev.rugved.githubmanager/dev.rugved.githubmanager.zip` |
 | Live Server (`liveserver`) | 2.1.3 | HACKESOFICE | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/liveserver/liveserver.zip` |
 | AI Agent (`mrjeffagency.aiagentpro`) | 2.2.1 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.aiagentpro.zip` |
-| AI Agent (`mrjeffagency.aiagentpro`) | 2.2.1 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.aiagentpro/mrjeffagency.aiagentpro.zip` |
 | Avoid AI Writing (`mrjeffagency.avoid-ai-writing`) | 3.40.9 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.avoid-ai-writing.zip` |
 | Live Share URL (`mrjeffagency.liveshare`) | 1.0.3 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.liveshare.zip` |
 | LocalAI (`mrjeffagency.localai`) | 1.6.0 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.localai.zip` |
@@ -68,7 +67,6 @@ https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/dev.rugved.githubmanager/dev.rugved.githubmanager.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/liveserver/liveserver.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.aiagentpro.zip
-https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.aiagentpro/mrjeffagency.aiagentpro.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.avoid-ai-writing.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.liveshare.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.localai.zip
