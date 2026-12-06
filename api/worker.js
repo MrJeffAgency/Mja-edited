@@ -659,7 +659,7 @@ async function handleTelegram(request, env, secret) {
 	const urlMatches = [...text.matchAll(/https?:\/\/\S+\.zip\b\S*/gi)].map(
 		(match) => match[0],
 	);
-	if (urlMatches.length) {
+	if (urlMatches.length && !/^\/add\b/i.test(text)) {
 		const result = await registerPluginUrls(env, urlMatches, origin);
 		await telegramSend(env, chatId, registrationReply(result));
 		return json({ ok: true });
@@ -667,6 +667,12 @@ async function handleTelegram(request, env, secret) {
 
 	if (text.startsWith("/add")) {
 		const body = text.replace(/^\/add\s*/, "").trim();
+		const singleUrl = body.match(/^https?:\/\/\S+\.zip\b\S*$/i);
+		if (singleUrl) {
+			const result = await registerPluginUrls(env, [singleUrl[0]], origin);
+			await telegramSend(env, chatId, registrationReply(result));
+			return json({ ok: true });
+		}
 		const payload = parseKeyValueLines(body);
 		if (payload.download && !payload.id) {
 			try {
