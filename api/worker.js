@@ -450,11 +450,13 @@ async function registerPluginUrls(env, urls, origin) {
 	return { saved, failed };
 }
 
-function registrationReply({ saved, failed }) {
+function registrationReply({ saved, failed }, includeHint = true) {
 	const lines = [];
 	if (saved.length) {
 		lines.push(`Saved ${saved.length} plugin(s):`, ...saved);
-		lines.push("", "Remove with /remove <zip-url> or /delete <zip-url>.");
+		if (includeHint) {
+			lines.push("", "Remove with /remove <zip-url> or /delete <zip-url>.");
+		}
 	}
 	if (failed.length) {
 		if (lines.length) lines.push("");
@@ -583,8 +585,8 @@ async function handleTelegram(request, env, secret) {
 	if (text === "/builder") {
 		const result = await registerPluginUrls(env, BUILDER_PLUGIN_URLS, origin);
 		const reply = result.failed.length
-			? `mja-builder could not be installed:\n${registrationReply(result)}\n\nThe builder needs Additional Language Modes first.`
-			: `mja-builder is ready:\n${registrationReply(result)}\n\nOpen a Gradle project from ~/ and tap the robot icon, or press Ctrl+Shift+B.`;
+			? `mja-builder could not be installed:\n${registrationReply(result, false)}\n\nThe builder needs Additional Language Modes first.`
+			: `mja-builder is ready:\n${registrationReply(result, false)}\n\nOpen a Gradle project from ~/ and tap the robot icon, or press Ctrl+Shift+B.`;
 		await telegramSend(env, chatId, reply);
 		return json({ ok: true });
 	}
