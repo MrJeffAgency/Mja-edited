@@ -97,17 +97,22 @@ curl "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook?url=https://<w
 
 ```text
 /list
+/builder
 /release
-/remove <plugin.id>
+/remove <plugin.id or zip-url>
+/delete <plugin.id or zip-url>
 /add <plugin-zip-url>
 /addjson {"id":"...","name":"...","version":"1.0.0","download":"https://.../plugin.zip"}
 ```
 
 You can also just send a `.zip` URL. Several URLs can be sent in one message.
 
+`/builder` registers `mja-builder` (the Android Studio-style Gradle builder) and its `acode.additional.langmodes` dependency in the correct order.
+
 Notes:
 - The bot reads `plugin.json` from inside the zip. A `plugin.json` next to the zip also works.
 - The `download` URL must be a public zip (GitHub raw, release asset, or other host). Telegram file URLs expire.
-- `/release` replies with the latest GitHub release URL. Set the optional `TELEGRAM_CHANNEL_ID` secret (for example `@Mjaedited`) to also post the release URL to the channel.
+- `/release` replies with the latest GitHub release URL and posts it to the channel (`TELEGRAM_CHANNEL_ID`, default `@Mjaedited`). The bot must be an admin in that channel with the "Post messages" permission.
+- `/remove` and `/delete` accept either a plugin id or the exact zip URL used when the plugin was added.
 - `GET /api/plugin/:id/download` increments the plugin's `downloads` count.
 - For zip file uploads to be stored automatically, add R2 storage and an upload flow (not included in this minimal version).

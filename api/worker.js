@@ -22,6 +22,11 @@ const DEFAULT_PLUGINS = [
 	},
 ];
 
+const BUILDER_PLUGIN_URLS = [
+	"https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/acode.additional.langmodes.zip",
+	"https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mja.builder.zip",
+];
+
 const RELEASE_URL =
 	"https://github.com/MrJeffAgency/Mja-edited/releases/tag/v1.13.8-debug";
 const RELEASE_API_URL =
@@ -230,12 +235,45 @@ async function handleAdminDelete(request, env, id) {
 
 async function telegramSend(env, chatId, text) {
 	const token = env.TELEGRAM_BOT_TOKEN;
-	if (!token) return;
-	await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-		method: "POST",
-		headers: { "content-type": "application/json" },
-		body: JSON.stringify({ chat_id: chatId, text }),
+	if (!token) return { ok: false, description: "TELEGRAM_BOT_TOKEN is not configured" };
+	try {
+		const response = await fetch(
+			`https://api.telegram.org/bot${token}/sendMessage`,
+			{
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({ chat_id: chatId, text }),
+			},
+		);
+		return await response.json();
+	} catch (error) {
+		return { ok: false, description: error.message };
+	}
+}
+
+function normalizePluginReference(value) {
+	return normalizeGithubUrl(String(value || "").trim())
+		.replace(/[?#].*$/, "")
+		.replace(/\/+$/, "");
+}
+
+function findPlugin(catalog, value) {
+	const raw = String(value || "").trim();
+	const needle = normalizePluginReference(raw);
+	if (!needle) return undefined;
+	return catalog.find((plugin) => {
+		const id = String(plugin.id || "").trim();
+		const download = normalizePluginReference(plugin.download);
+		return id === raw || id === needle || download === needle;
 	});
+}
+
+async function resolvePluginReference(catalog, value) {
+	const direct = findPlugin(catalog, value);
+	if (direct || !/^https?:\/\//i.test(value)) return direct;
+	const payload = await readZipJson(value, "plugin.json").catch(() => null);
+	if (!payload?.id) return undefined;
+	return findPlugin(catalog, payload.id);
 }
 
 function parseKeyValueLines(text) {
@@ -395,6 +433,33 @@ async function registerPluginFromUrl(env, downloadUrl, origin) {
 	return plugin;
 }
 
+async function registerPluginUrls(env, urls, origin) {
+	const saved = [];
+	const failed = [];
+	for (const downloadUrl of urls) {
+		try {
+			const plugin = await registerPluginFromUrl(env, downloadUrl, origin);
+			saved.push(`${plugin.id} — ${plugin.name} v${plugin.version}`);
+		} catch (error) {
+			failed.push(`${downloadUrl}: ${error.message}`);
+		}
+	}
+	return { saved, failed };
+}
+
+function registrationReply({ saved, failed }) {
+	const lines = [];
+	if (saved.length) {
+		lines.push(`Saved ${saved.length} plugin(s):`, ...saved);
+		lines.push("", "Remove with /remove <zip-url> or /delete <zip-url>.");
+	}
+	if (failed.length) {
+		if (lines.length) lines.push("");
+		lines.push(`Failed ${failed.length}:`, ...failed);
+	}
+	return lines.join("\n") || "Nothing to save.";
+}
+
 async function readPluginIcon(downloadUrl, iconPath) {
 	const response = await fetch(downloadUrl, {
 		headers: { "user-agent": "mja-edited-api" },
@@ -489,8 +554,10 @@ async function handleTelegram(request, env, secret) {
 				"",
 				"Commands:",
 				"/list",
+				"/builder",
 				"/release",
-				"/remove <plugin.id>",
+				"/remove <plugin.id or zip-url>",
+				"/delete <plugin.id or zip-url>",
 				"/add <plugin-zip-url>",
 				"/addjson <json>",
 				"",
@@ -510,24 +577,69 @@ async function handleTelegram(request, env, secret) {
 		return json({ ok: true });
 	}
 
-	if (text === "/release" || text === "/apk") {
-		const releaseUrl = await latestReleaseUrl();
-		await telegramSend(env, chatId, `Latest mja-edited release:\n${releaseUrl}`);
-		if (env.TELEGRAM_CHANNEL_ID && String(chatId) !== String(env.TELEGRAM_CHANNEL_ID)) {
-			await telegramSend(
-				env,
-				env.TELEGRAM_CHANNEL_ID,
-				`New mja-edited release:\n${releaseUrl}`,
-			);
-		}
+	if (text === "/builder") {
+		const result = await registerPluginUrls(env, BUILDER_PLUGIN_URLS, origin);
+		const reply = result.failed.length
+			? `mja-builder could not be installed:\n${registrationReply(result)}\n\nThe builder needs Additional Language Modes first.`
+			: `mja-builder is ready:\n${registrationReply(result)}\n\nOpen a Gradle project from ~/ and tap the robot icon, or press Ctrl+Shift+B.`;
+		await telegramSend(env, chatId, reply);
 		return json({ ok: true });
 	}
 
-	if (text.startsWith("/remove ")) {
-		const id = text.slice("/remove ".length).trim();
+	if (text === "/release" || text === "/apk" || text === "/channel") {
+		const releaseUrl = await latestReleaseUrl();
+		const channelId = String(env.TELEGRAM_CHANNEL_ID || "@Mjaedited").trim();
+		const chatUsername = message.chat?.username
+			? `@${message.chat.username}`
+			: "";
+		const inChannel =
+			String(chatId) === channelId ||
+			(chatUsername && chatUsername.toLowerCase() === channelId.toLowerCase());
+		let channelLine = "";
+		if (channelId && !inChannel) {
+			const result = await telegramSend(
+				env,
+				channelId,
+				`New mja-edited release:\n${releaseUrl}`,
+			);
+			channelLine = result?.ok
+				? `\n\nPosted to channel: ${channelId}`
+				: `\n\nChannel post failed: ${result?.description || "unknown error"}\nAdd the bot as an admin with "Post messages" permission in ${channelId}.`;
+		}
+		await telegramSend(
+			env,
+			chatId,
+			`Latest mja-edited release:\n${releaseUrl}${channelLine}`,
+		);
+		return json({ ok: true });
+	}
+
+	if (text === "/remove" || text === "/delete") {
+		await telegramSend(
+			env,
+			chatId,
+			"Use /remove <plugin.id or zip-url>\nSend /list to see plugin ids.",
+		);
+		return json({ ok: true });
+	}
+
+	if (text.startsWith("/remove ") || text.startsWith("/delete ")) {
+		const value = text.replace(/^\/(?:remove|delete)\s+/, "").trim();
 		const catalog = await readCatalog(env);
-		await writeCatalog(env, catalog.filter((plugin) => plugin.id !== id));
-		await telegramSend(env, chatId, `Removed: ${id}`);
+		const plugin = await resolvePluginReference(catalog, value);
+		if (!plugin) {
+			await telegramSend(
+				env,
+				chatId,
+				`Not found: ${value}\nSend /list to see plugin ids.`,
+			);
+			return json({ ok: true });
+		}
+		await writeCatalog(
+			env,
+			catalog.filter((item) => item.id !== plugin.id),
+		);
+		await telegramSend(env, chatId, `Removed: ${plugin.id} — ${plugin.name}`);
 		return json({ ok: true });
 	}
 
@@ -545,23 +657,8 @@ async function handleTelegram(request, env, secret) {
 		(match) => match[0],
 	);
 	if (urlMatches.length) {
-		const saved = [];
-		const failed = [];
-		for (const downloadUrl of urlMatches) {
-			try {
-				const plugin = await registerPluginFromUrl(env, downloadUrl, origin);
-				saved.push(`${plugin.id} — ${plugin.name} v${plugin.version}`);
-			} catch (error) {
-				failed.push(`${downloadUrl}: ${error.message}`);
-			}
-		}
-		const lines = [];
-		if (saved.length) lines.push(`Saved ${saved.length} plugin(s):`, ...saved);
-		if (failed.length) {
-			if (lines.length) lines.push("");
-			lines.push(`Failed ${failed.length}:`, ...failed);
-		}
-		await telegramSend(env, chatId, lines.join("\n"));
+		const result = await registerPluginUrls(env, urlMatches, origin);
+		await telegramSend(env, chatId, registrationReply(result));
 		return json({ ok: true });
 	}
 

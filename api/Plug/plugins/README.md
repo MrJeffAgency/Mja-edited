@@ -7,14 +7,27 @@ You can paste several URLs in one message; the bot registers each one.
 Bot commands:
 
 - `/list` — show registered plugins
+- `/builder` — install mja-builder and its dependency
 - `/add <zip-url>` — add or update one plugin
-- `/remove <plugin.id>` — remove a plugin
-- `/release` — send the latest GitHub release URL
+- `/remove <plugin.id or zip-url>` — remove a plugin
+- `/delete <plugin.id or zip-url>` — same as `/remove`
+- `/release` — send the latest GitHub release URL (also posts to the channel if the bot is admin)
 
-## Plugins (29)
+## mja-builder (Android Studio-style)
+
+`mja-builder` needs the Additional Language Modes plugin first.
+Send `/builder` to the bot, or send these two URLs **in this order**:
+
+```text
+https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/acode.additional.langmodes.zip
+https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mja.builder.zip
+```
+
+## Plugins (30)
 
 | Plugin | Version | Author | URL to send |
 | --- | --- | --- | --- |
+| Additional Language Modes (`acode.additional.langmodes`) | 1.2.2 | Acode-Foundation | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/acode.additional.langmodes.zip` |
 | Github (`acode.plugin.github`) | 2.0.1 | Ajit Kumar | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/acode.plugin.github/acode.plugin.github.zip` |
 | Localhost previewer (`acode.plugin.localhostpreview`) | 1.0.6 | Priyansh Bisht | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/acode.plugin.localhostpreview/acode.plugin.localhostpreview.zip` |
 | Prettier (`acode.plugin.prettier`) | 2.0.4 | Ajit Kumar | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/acode.plugin.prettier/acode.plugin.prettier.zip` |
@@ -28,14 +41,14 @@ Bot commands:
 | Claude AI (`com.cr4sh3ur.claude`) | 1.1.0 | cr4sh3ur | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.cr4sh3ur.claude.zip` |
 | Localhost (`com.delfinibnkadafi.localhost`) | 1.0.2 | Delfin Ibn Kadafi | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.delfinibnkadafi.localhost.zip` |
 | opencode (`com.jeff.opencode`) | 0.2.0 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.jeff.opencode/com.jeff.opencode.zip` |
-| Gradle Android Builder (`com.rezvorck.gradleandroidbuilder`) | 1.1.1 | rezvorck | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.rezvorck.gradleandroidbuilder.zip` |
 | OpenCode AI (`com.victozee.opencode`) | 0.3.1 | Victor | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.victozee.opencode.zip` |
 | Community Chat (`community.chat`) | 1.9.20 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/community.chat.zip` |
 | Github Manager (`dev.rugved.githubmanager`) | 1.2.4 | Rugved | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/dev.rugved.githubmanager/dev.rugved.githubmanager.zip` |
 | Live Server (`liveserver`) | 2.1.3 | HACKESOFICE | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/liveserver/liveserver.zip` |
+| mja-builder (`mja.builder`) | 1.1.1 | rezvorck | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mja.builder.zip` |
 | AI Agent (`mrjeffagency.aiagentpro`) | 2.2.1 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.aiagentpro.zip` |
 | Avoid AI Writing (`mrjeffagency.avoid-ai-writing`) | 3.40.9 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.avoid-ai-writing.zip` |
-| Live Share URL (`mrjeffagency.liveshare`) | 1.0.3 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/liveshare-workersdev-plugin-1.0.zip` |
+| Live Share URL (`mrjeffagency.liveshare`) | 1.0.4 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/liveshare-workersdev-plugin-1.0.zip` |
 | LocalAI (`mrjeffagency.localai`) | 1.6.0 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.localai.zip` |
 | MJA-AI (`MrJeffAgency.MJA_AI`) | 1.6.0 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/MrJeffAgency.MJA_AI.zip` |
 | Notes (`mrjeffagency.notes`) | 1.2.0 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.notes/mrjeffagency.notes.zip` |
@@ -48,6 +61,7 @@ Bot commands:
 ## Copy all URLs
 
 ```text
+https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/acode.additional.langmodes.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/acode.plugin.github/acode.plugin.github.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/acode.plugin.localhostpreview/acode.plugin.localhostpreview.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/acode.plugin.prettier/acode.plugin.prettier.zip
@@ -61,14 +75,14 @@ https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.cr4sh3ur.claude.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.delfinibnkadafi.localhost.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.jeff.opencode/com.jeff.opencode.zip
-https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.rezvorck.gradleandroidbuilder.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.victozee.opencode.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/community.chat.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/dev.rugved.githubmanager/dev.rugved.githubmanager.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/liveserver/liveserver.zip
+https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mja.builder.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.aiagentpro.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.avoid-ai-writing.zip
-https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.liveshare.zip
+https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/liveshare-workersdev-plugin-1.0.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.localai.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/MrJeffAgency.MJA_AI.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.notes/mrjeffagency.notes.zip
