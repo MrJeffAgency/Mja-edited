@@ -1,3 +1,7 @@
 name = "mja-edited-api"
 main = "worker.js"
 compatibility_date = "2026-12-05"
+
+[[kv_namespaces]]
+binding = "PLUGINS_KV"
+id = "c2ad5040d35e48009dc6365be1f7c998"

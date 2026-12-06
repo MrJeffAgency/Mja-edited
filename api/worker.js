@@ -22,6 +22,46 @@ const DEFAULT_PLUGINS = [
 	},
 ];
 
+const RELEASE_URL =
+	"https://github.com/MrJeffAgency/Mja-edited/releases/tag/v1.13.8-debug";
+const RELEASE_API_URL =
+	"https://api.github.com/repos/MrJeffAgency/Mja-edited/releases?per_page=1";
+
+const DEFAULT_FAQS = [
+	{
+		q: "What is mja-edited?",
+		a: "mja-edited is a mobile code editor for Android and iOS. It supports syntax highlighting, a built-in terminal, a plugin store, and AI coding plugins.",
+	},
+	{
+		q: "Where can I download the app?",
+		a: "Download the latest APK from the [GitHub releases](https://github.com/MrJeffAgency/Mja-edited/releases). Debug builds are published on the release page.",
+	},
+	{
+		q: "How do I install a plugin?",
+		a: "Open the plugins page, choose **Remote**, and install any plugin from the store. You can also install a local `.zip` plugin from **Local**.",
+	},
+	{
+		q: "A plugin is installed but its sidebar icon is missing. What should I do?",
+		a: "Make sure the plugin is enabled in **Settings → Plugins**, then restart the app. Plugins that use the `acode` API now load correctly because mja-edited exposes `window.acode`.",
+	},
+	{
+		q: "How do I add a new plugin to the store?",
+		a: "Send the plugin's GitHub raw `.zip` URL to the Telegram admin bot [@mjaeditedbot](https://t.me/mjaeditedbot). The bot reads `plugin.json` from the zip and adds it to the store.",
+	},
+	{
+		q: "Why does the download count stay at zero?",
+		a: "The count increases when the app downloads a plugin through the mja-edited API. Refresh the store after installing a plugin to see the updated count.",
+	},
+	{
+		q: "Where can I get help or updates?",
+		a: "Join the Telegram channel [@Mjaedited](https://t.me/Mjaedited) or open an issue on [GitHub](https://github.com/MrJeffAgency/Mja-edited/issues).",
+	},
+	{
+		q: "Is mja-edited free?",
+		a: "The editor and the plugin store are free. Some optional pro features and paid plugins may require a purchase.",
+	},
+];
+
 function json(data, status = 200) {
 	return new Response(JSON.stringify(data), {
 		status,
@@ -93,6 +133,7 @@ function sanitizePlugin(input, existing) {
 		"changelogs",
 		"contributors",
 		"files",
+		"icon_path",
 	];
 	for (const field of fields) {
 		if (input[field] !== undefined) plugin[field] = input[field];
@@ -102,7 +143,15 @@ function sanitizePlugin(input, existing) {
 	plugin.version = String(plugin.version || "1.0.0").trim();
 	plugin.download = String(plugin.download || plugin.source || "").trim();
 	plugin.icon = String(plugin.icon || "").trim();
-	plugin.author = String(plugin.author || "Unknown").trim();
+	const author = plugin.author;
+	if (author && typeof author === "object") {
+		plugin.author = String(author.name || author.email || "Unknown").trim();
+		if (!plugin.author_github && author.github) {
+			plugin.author_github = String(author.github).trim();
+		}
+	} else {
+		plugin.author = String(author || "Unknown").trim();
+	}
 	plugin.keywords = asArray(plugin.keywords);
 	plugin.supported_editor = String(plugin.supported_editor || "cm,ace");
 	plugin.price = Number(plugin.price || 0);
@@ -217,45 +266,198 @@ function normalizeGithubUrl(url) {
 		.replace("/raw/", "/");
 }
 
-async function fetchPluginJsonFromZipUrl(downloadUrl) {
-	const base = inferRawGithubBase(downloadUrl);
-	if (!base) return null;
-	const pluginJsonUrl = `${base}/plugin.json`;
-	const response = await fetch(pluginJsonUrl, { headers: { "user-agent": "mja-edited-api" } });
-	if (!response.ok) return null;
-	const payload = await response.json();
-	if (!payload || typeof payload !== "object" || !payload.id) return null;
-	return { payload, base, pluginJsonUrl };
+const ZIP_EOCD_SIGNATURE = 0x06054b50;
+const ZIP_CENTRAL_SIGNATURE = 0x02014b50;
+
+async function inflateZipEntry(bytes) {
+	const stream = new Blob([bytes])
+		.stream()
+		.pipeThrough(new DecompressionStream("deflate-raw"));
+	return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-function completePluginFromPayload(payload, downloadUrl, base) {
+async function readZipEntry(buffer, matches) {
+	const view = new DataView(buffer);
+	let eocd = -1;
+	const stop = Math.max(0, view.byteLength - 65557);
+	for (let offset = view.byteLength - 22; offset >= stop; offset--) {
+		if (view.getUint32(offset, true) === ZIP_EOCD_SIGNATURE) {
+			eocd = offset;
+			break;
+		}
+	}
+	if (eocd < 0) return null;
+	const total = view.getUint16(eocd + 10, true);
+	let offset = view.getUint32(eocd + 16, true);
+	for (let index = 0; index < total; index++) {
+		if (offset + 46 > view.byteLength) return null;
+		if (view.getUint32(offset, true) !== ZIP_CENTRAL_SIGNATURE) return null;
+		const method = view.getUint16(offset + 10, true);
+		const compressedSize = view.getUint32(offset + 20, true);
+		const nameLength = view.getUint16(offset + 28, true);
+		const extraLength = view.getUint16(offset + 30, true);
+		const commentLength = view.getUint16(offset + 32, true);
+		const localOffset = view.getUint32(offset + 42, true);
+		const name = new TextDecoder().decode(
+			new Uint8Array(buffer, offset + 46, nameLength),
+		);
+		if (matches(name)) {
+			const localNameLength = view.getUint16(localOffset + 26, true);
+			const localExtraLength = view.getUint16(localOffset + 28, true);
+			const start = localOffset + 30 + localNameLength + localExtraLength;
+			const data = buffer.slice(start, start + compressedSize);
+			const bytes =
+				method === 0 ? new Uint8Array(data) : await inflateZipEntry(data);
+			return { name, bytes };
+		}
+		offset += 46 + nameLength + extraLength + commentLength;
+	}
+	return null;
+}
+
+async function readZipJson(downloadUrl, filename) {
+	const response = await fetch(downloadUrl, {
+		headers: { "user-agent": "mja-edited-api" },
+	});
+	if (!response.ok) return null;
+	const buffer = await response.arrayBuffer();
+	const entry = await readZipEntry(
+		buffer,
+		(name) => name === filename || name.endsWith(`/${filename}`),
+	);
+	if (!entry) return null;
+	try {
+		return JSON.parse(new TextDecoder().decode(entry.bytes));
+	} catch {
+		return null;
+	}
+}
+
+async function fetchPluginJsonFromZipUrl(downloadUrl) {
+	const base = inferRawGithubBase(downloadUrl);
+	if (base) {
+		const pluginJsonUrl = `${base}/plugin.json`;
+		const response = await fetch(pluginJsonUrl, {
+			headers: { "user-agent": "mja-edited-api" },
+		});
+		if (response.ok) {
+			const payload = await response.json().catch(() => null);
+			if (payload && typeof payload === "object" && payload.id) {
+				return { payload, base, source: "folder" };
+			}
+		}
+	}
+	const payload = await readZipJson(downloadUrl, "plugin.json");
+	if (!payload || typeof payload !== "object" || !payload.id) return null;
+	return { payload, base, source: "zip" };
+}
+
+function completePluginFromPayload(payload, downloadUrl, found, origin) {
 	const plugin = { ...payload };
 	plugin.download = downloadUrl;
-	if (plugin.icon && !/^https?:/i.test(plugin.icon) && base) {
-		plugin.icon = `${base}/${String(plugin.icon).replace(/^\/+/, "")}`;
+	const relative = (value) => value && !/^https?:/i.test(value);
+	if (relative(plugin.icon)) {
+		plugin.icon_path = String(plugin.icon).replace(/^\/+/, "");
+		plugin.icon =
+			found.source === "zip" && origin
+				? `${origin}/api/plugin/${encodeURIComponent(plugin.id)}/icon`
+				: `${found.base}/${plugin.icon_path}`;
 	}
-	if (plugin.readme && !/^https?:/i.test(plugin.readme) && base) {
-		plugin.readmeUrl = `${base}/${String(plugin.readme).replace(/^\/+/, "")}`;
+	if (relative(plugin.readme) && found.source === "folder" && found.base) {
+		plugin.readmeUrl = `${found.base}/${String(plugin.readme).replace(/^\/+/, "")}`;
 	}
-	if (plugin.changelogs && !/^https?:/i.test(plugin.changelogs) && base) {
-		plugin.changelogsUrl = `${base}/${String(plugin.changelogs).replace(/^\/+/, "")}`;
+	if (relative(plugin.changelogs) && found.source === "folder" && found.base) {
+		plugin.changelogsUrl = `${found.base}/${String(plugin.changelogs).replace(/^\/+/, "")}`;
 	}
 	return plugin;
 }
 
-async function registerPluginFromUrl(env, downloadUrl) {
+async function registerPluginFromUrl(env, downloadUrl, origin) {
 	const found = await fetchPluginJsonFromZipUrl(downloadUrl);
 	if (!found) {
 		throw new Error(
-			"Could not read plugin.json near that zip. Use a GitHub raw zip URL with plugin.json in the same folder, or send /add with key=value fields.",
+			"Could not read plugin.json from that zip. Use a GitHub raw zip URL, or send /add with key=value fields.",
 		);
 	}
-	const payload = completePluginFromPayload(found.payload, downloadUrl, found.base);
+	const payload = completePluginFromPayload(
+		found.payload,
+		downloadUrl,
+		found,
+		origin,
+	);
 	const catalog = await readCatalog(env);
 	const existing = catalog.find((plugin) => plugin.id === payload.id);
 	const plugin = sanitizePlugin(payload, existing);
-	await writeCatalog(env, [plugin, ...catalog.filter((item) => item.id !== plugin.id)]);
+	await writeCatalog(env, [
+		plugin,
+		...catalog.filter((item) => item.id !== plugin.id),
+	]);
 	return plugin;
+}
+
+async function readPluginIcon(downloadUrl, iconPath) {
+	const response = await fetch(downloadUrl, {
+		headers: { "user-agent": "mja-edited-api" },
+	});
+	if (!response.ok) return null;
+	const buffer = await response.arrayBuffer();
+	const target = String(iconPath || "icon.png").replace(/^\/+/, "");
+	let entry = await readZipEntry(
+		buffer,
+		(name) => name === target || name.endsWith(`/${target}`),
+	);
+	if (!entry) {
+		entry = await readZipEntry(buffer, (name) =>
+			/(^|\/)icon\.(png|jpe?g|webp|svg|gif)$/i.test(name),
+		);
+	}
+	if (!entry) return null;
+	return { bytes: entry.bytes, type: imageType(entry.name) };
+}
+
+function imageType(name) {
+	const value = String(name).toLowerCase();
+	if (value.endsWith(".svg")) return "image/svg+xml";
+	if (value.endsWith(".webp")) return "image/webp";
+	if (value.endsWith(".jpg") || value.endsWith(".jpeg")) return "image/jpeg";
+	if (value.endsWith(".gif")) return "image/gif";
+	return "image/png";
+}
+
+async function recordDownload(env, id) {
+	if (!env.PLUGINS_KV) return;
+	try {
+		const catalog = await readCatalog(env);
+		let found = false;
+		const next = catalog.map((item) => {
+			if (item.id !== id) return item;
+			found = true;
+			return { ...item, downloads: Number(item.downloads || 0) + 1 };
+		});
+		if (found) await writeCatalog(env, next);
+	} catch (error) {
+		console.error("download count update failed", error);
+	}
+}
+
+async function latestReleaseUrl() {
+	try {
+		const response = await fetch(RELEASE_API_URL, {
+			headers: {
+				"user-agent": "mja-edited-api",
+				accept: "application/vnd.github+json",
+			},
+		});
+		if (response.ok) {
+			const releases = await response.json();
+			if (Array.isArray(releases) && releases[0]?.html_url) {
+				return releases[0].html_url;
+			}
+		}
+	} catch (error) {
+		console.error("release lookup failed", error);
+	}
+	return RELEASE_URL;
 }
 
 async function handleTelegram(request, env, secret) {
@@ -266,6 +468,7 @@ async function handleTelegram(request, env, secret) {
 	const message = update.message || update.edited_message;
 	if (!message) return json({ ok: true });
 
+	const origin = new URL(request.url).origin;
 	const chatId = message.chat?.id;
 	const fromId = String(message.from?.id || "");
 	const adminChatId = String(env.TELEGRAM_ADMIN_CHAT_ID || "");
@@ -286,12 +489,13 @@ async function handleTelegram(request, env, secret) {
 				"",
 				"Commands:",
 				"/list",
+				"/release",
 				"/remove <plugin.id>",
 				"/add <plugin-zip-url>",
 				"/addjson <json>",
 				"",
 				"You can also just send a .zip URL.",
-				"For GitHub raw zip URLs, I will read plugin.json from the same folder automatically.",
+				"I read plugin.json from inside the zip, so no extra files are needed.",
 			].join("\n"),
 		);
 		return json({ ok: true });
@@ -303,6 +507,19 @@ async function handleTelegram(request, env, secret) {
 			? catalog.map((plugin) => `${plugin.id} — ${plugin.name} v${plugin.version}`)
 			: ["No plugins."];
 		await telegramSend(env, chatId, lines.join("\n"));
+		return json({ ok: true });
+	}
+
+	if (text === "/release" || text === "/apk") {
+		const releaseUrl = await latestReleaseUrl();
+		await telegramSend(env, chatId, `Latest mja-edited release:\n${releaseUrl}`);
+		if (env.TELEGRAM_CHANNEL_ID && String(chatId) !== String(env.TELEGRAM_CHANNEL_ID)) {
+			await telegramSend(
+				env,
+				env.TELEGRAM_CHANNEL_ID,
+				`New mja-edited release:\n${releaseUrl}`,
+			);
+		}
 		return json({ ok: true });
 	}
 
@@ -324,14 +541,27 @@ async function handleTelegram(request, env, secret) {
 		return json({ ok: true });
 	}
 
-	const urlMatch = text.match(/https?:\/\/\S+\.zip\b\S*/i);
-	if (urlMatch) {
-		try {
-			const plugin = await registerPluginFromUrl(env, urlMatch[0]);
-			await telegramSend(env, chatId, `Saved: ${plugin.id} — ${plugin.name} v${plugin.version}`);
-		} catch (error) {
-			await telegramSend(env, chatId, `Could not add plugin: ${error.message}`);
+	const urlMatches = [...text.matchAll(/https?:\/\/\S+\.zip\b\S*/gi)].map(
+		(match) => match[0],
+	);
+	if (urlMatches.length) {
+		const saved = [];
+		const failed = [];
+		for (const downloadUrl of urlMatches) {
+			try {
+				const plugin = await registerPluginFromUrl(env, downloadUrl, origin);
+				saved.push(`${plugin.id} — ${plugin.name} v${plugin.version}`);
+			} catch (error) {
+				failed.push(`${downloadUrl}: ${error.message}`);
+			}
 		}
+		const lines = [];
+		if (saved.length) lines.push(`Saved ${saved.length} plugin(s):`, ...saved);
+		if (failed.length) {
+			if (lines.length) lines.push("");
+			lines.push(`Failed ${failed.length}:`, ...failed);
+		}
+		await telegramSend(env, chatId, lines.join("\n"));
 		return json({ ok: true });
 	}
 
@@ -340,7 +570,7 @@ async function handleTelegram(request, env, secret) {
 		const payload = parseKeyValueLines(body);
 		if (payload.download && !payload.id) {
 			try {
-				const plugin = await registerPluginFromUrl(env, payload.download);
+				const plugin = await registerPluginFromUrl(env, payload.download, origin);
 				await telegramSend(env, chatId, `Saved: ${plugin.id} — ${plugin.name} v${plugin.version}`);
 			} catch (error) {
 				await telegramSend(env, chatId, `Could not add plugin: ${error.message}`);
@@ -366,6 +596,36 @@ async function handleTelegram(request, env, secret) {
 	return json({ ok: true });
 }
 
+function escapeHtml(value) {
+	return String(value ?? "").replace(/[&<>"']/g, (character) => {
+		switch (character) {
+			case "&":
+				return "&amp;";
+			case "<":
+				return "&lt;";
+			case ">":
+				return "&gt;";
+			case '"':
+				return "&quot;";
+			default:
+				return "&#39;";
+		}
+	});
+}
+
+function storePage(catalog) {
+	const cards = catalog
+		.map((plugin) => {
+			const id = encodeURIComponent(plugin.id);
+			const icon = plugin.icon
+				? `<img src="${escapeHtml(plugin.icon)}" alt="" loading="lazy">`
+				: `<span class="fallback">${escapeHtml((plugin.name || "?").slice(0, 1))}</span>`;
+			return `<article class="card">${icon}<div class="body"><h2>${escapeHtml(plugin.name || plugin.id)}</h2><p class="meta">v${escapeHtml(plugin.version)} · ${escapeHtml(plugin.author || "Unknown")} · ${Number(plugin.downloads || 0)} downloads</p><p class="description">${escapeHtml(plugin.description || "No description.")}</p><p class="links"><a class="btn" href="/api/plugin/download/${id}">Download</a><a href="/api/plugin/${id}">Details</a></p></div></article>`;
+		})
+		.join("");
+	return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>mja-edited plugin store</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#0f1115;color:#e6e8ee}a{color:#7ab7ff}header{padding:24px 20px;border-bottom:1px solid #252a35}header h1{margin:0 0 6px;font-size:22px}header p{margin:0}main{display:grid;gap:14px;padding:20px;max-width:900px;margin:0 auto}.card{display:flex;gap:14px;padding:14px;border:1px solid #252a35;border-radius:12px;background:#161a22}.card img,.card .fallback{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none}.card .fallback{display:grid;place-items:center;background:#252a35;font-size:24px;font-weight:700}.card h2{margin:0;font-size:17px}.meta{margin:4px 0;color:#9aa4b2;font-size:12px}.description{margin:8px 0;color:#c7ccd6;font-size:14px}.links{margin:10px 0 0;display:flex;gap:14px;align-items:center}.btn{display:inline-block;padding:7px 12px;border-radius:8px;background:#2f6fed;color:#fff;text-decoration:none;font-size:14px}@media(max-width:520px){.card{flex-direction:column}}</style></head><body><header><h1>mja-edited plugin store</h1><p><a href="/api/plugins">JSON API</a> · <a href="/api/faqs?platform=android">FAQs</a></p></header><main>${cards || "<p>No plugins yet.</p>"}</main></body></html>`;
+}
+
 export default {
 	async fetch(request, env) {
 		if (request.method === "OPTIONS") {
@@ -383,8 +643,12 @@ export default {
 
 		if (path === "/") {
 			return html(
-				`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>mja-edited API</title><style>body{font-family:system-ui;margin:40px;line-height:1.5;max-width:720px}code{background:#f4f4f4;padding:2px 5px;border-radius:4px}</style><h1>mja-edited API</h1><p>Read-only plugin catalog API is running.</p><ul><li><a href="/api/status">/api/status</a></li><li><a href="/api/plugins">/api/plugins</a></li></ul><p>Admin updates use <code>/api/admin/plugins</code> (Bearer token) or a Telegram bot webhook.</p>`,
+				`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>mja-edited API</title><style>body{font-family:system-ui;margin:40px;line-height:1.5;max-width:720px}code{background:#f4f4f4;padding:2px 5px;border-radius:4px}</style><h1>mja-edited API</h1><p>Plugin catalog API is running.</p><ul><li><a href="/store">Plugin store</a></li><li><a href="/api/status">/api/status</a></li><li><a href="/api/plugins">/api/plugins</a></li></ul><p>Admin updates use <code>/api/admin/plugins</code> (Bearer token) or a Telegram bot webhook.</p>`,
 			);
+		}
+
+		if (path === "/store") {
+			return html(storePage(await readCatalog(env)));
 		}
 
 		if (path === "/api" || path === "/api/status") {
@@ -407,6 +671,20 @@ export default {
 			if (rest.startsWith("check-update/")) {
 				return json({ update: false });
 			}
+			if (rest.endsWith("/icon")) {
+				const id = decodeURIComponent(rest.slice(0, -"/icon".length));
+				const plugin = (await readCatalog(env)).find((item) => item.id === id);
+				if (!plugin?.download) return notFound();
+				const icon = await readPluginIcon(plugin.download, plugin.icon_path);
+				if (!icon) return notFound();
+				return new Response(icon.bytes, {
+					headers: {
+						"content-type": icon.type,
+						"access-control-allow-origin": "*",
+						"cache-control": "public, max-age=86400",
+					},
+				});
+			}
 			const isDownload = rest.endsWith("/download") || rest.startsWith("download/");
 			if (isDownload) {
 				const id = decodeURIComponent(
@@ -419,6 +697,7 @@ export default {
 				const response = await fetch(plugin.download, {
 					headers: { "user-agent": "mja-edited-api" },
 				});
+				if (response.ok) await recordDownload(env, plugin.id);
 				return new Response(response.body, {
 					status: response.status,
 					headers: {
@@ -435,7 +714,13 @@ export default {
 		}
 
 		if (path === "/api/promotions") return json([]);
-		if (path === "/api/faqs") return json([]);
+		if (path === "/api/faqs") {
+			const platform = normalize(url.searchParams.get("platform"));
+			const faqs = platform
+				? DEFAULT_FAQS.filter((faq) => !faq.platform || faq.platform === platform)
+				: DEFAULT_FAQS;
+			return json(faqs);
+		}
 		if (path === "/api/user") return json({ error: "Authentication not configured" }, 401);
 		if (path === "/api/login") return json({ error: "Authentication not configured" }, 501);
 

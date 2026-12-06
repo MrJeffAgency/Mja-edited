@@ -4,12 +4,15 @@ Minimal plugin catalog API for mja-edited. Deployable on Cloudflare Workers.
 
 ## Endpoints
 
+- `GET /store` (simple HTML store page)
 - `GET /api/status`
 - `GET /api/plugins?page=1&limit=20&name=...`
 - `GET /api/plugin?orderBy=downloads|newest&page=1&limit=20`
 - `GET /api/plugin/:id`
-- `GET /api/plugin/:id/download` (proxies the plugin zip URL)
+- `GET /api/plugin/:id/icon` (extracts the icon from the plugin zip)
+- `GET /api/plugin/:id/download` (proxies the plugin zip URL and counts the install)
 - `GET /api/plugin/check-update/:id/:version`
+- `GET /api/faqs?platform=android|ios`
 
 Read-only for app users. No login/purchases/refunds/comments.
 
@@ -94,23 +97,17 @@ curl "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook?url=https://<w
 
 ```text
 /list
+/release
 /remove <plugin.id>
-/add
-id=mrjeffagency.templates
-name=Templates
-version=1.5.5
-download=https://raw.githubusercontent.com/MrJeffAgency/Templates_plugin/main/Templates_plugin.zip
-icon=https://raw.githubusercontent.com/MrJeffAgency/Templates_plugin/main/icon.png
-description=Project templates for mja-edited
-keywords=templates,starter,scaffold
-```
-
-You can also send:
-
-```text
+/add <plugin-zip-url>
 /addjson {"id":"...","name":"...","version":"1.0.0","download":"https://.../plugin.zip"}
 ```
 
+You can also just send a `.zip` URL. Several URLs can be sent in one message.
+
 Notes:
-- The bot registers plugin metadata and a `download` URL. Host the zip on GitHub/raw/release (Telegram file URLs expire).
+- The bot reads `plugin.json` from inside the zip. A `plugin.json` next to the zip also works.
+- The `download` URL must be a public zip (GitHub raw, release asset, or other host). Telegram file URLs expire.
+- `/release` replies with the latest GitHub release URL. Set the optional `TELEGRAM_CHANNEL_ID` secret (for example `@Mjaedited`) to also post the release URL to the channel.
+- `GET /api/plugin/:id/download` increments the plugin's `downloads` count.
 - For zip file uploads to be stored automatically, add R2 storage and an upload flow (not included in this minimal version).
