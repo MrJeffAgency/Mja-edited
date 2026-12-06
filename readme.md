@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://t.me/Mjaedited"><img src="https://img.shields.io/badge/Telegram-Join-2CA5E0?logo=telegram&logoColor=white" alt="Telegram"></a>
-  <a href="https://discord.gg/vVxVWYUAWD"><img src="https://dcbadge.limes.pink/api/server/https://discord.gg/vVxVWYUAWD?style=flat" alt="Discord"></a>
+  
 </p>
 
 ## • Overview
