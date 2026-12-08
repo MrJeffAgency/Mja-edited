@@ -67,7 +67,7 @@ jobs:
           cp "$RUNNER_TEMP/incoming/"*.apk "$work/repo/"
           cp fdroid/metadata/com.mjaedited.app.yml "$work/metadata/"
           cat > "$work/config.yml" <<EOF
-          repo_url: https://mrjeffagency.github.io/Mja-edited/repo
+          repo_url: https://mrjeffagency.github.io/Mja-edited/fdroid/repo
           repo_name: mja-edited
           repo_description: >-
             mja-edited builds published from GitHub Actions.
@@ -82,9 +82,9 @@ jobs:
           cd "$work"
           fdroid update --create-metadata
           ls -l repo
-          mkdir -p "$RUNNER_TEMP/site"
-          cp -R "$work/repo" "$RUNNER_TEMP/site/repo"
-          test -f "$RUNNER_TEMP/site/repo/index-v2.json"
+          mkdir -p "$RUNNER_TEMP/site/fdroid"
+          cp -R "$work/repo" "$RUNNER_TEMP/site/fdroid/repo"
+          test -f "$RUNNER_TEMP/site/fdroid/repo/index-v2.json"
           test ! -e "$RUNNER_TEMP/site/repo.keystore"
           test ! -e "$RUNNER_TEMP/site/config.yml"
 

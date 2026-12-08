@@ -37,6 +37,15 @@ You can get mja-edited Editor from popular platforms:
 
 You can also download the latest test build directly from the [debug APK release](https://github.com/mrjeffagency/mja-edited/releases/tag/v1.13.9-debug).
 
+### F-Droid
+
+[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="60">](https://fdroid.link/#https://mrjeffagency.github.io/Mja-edited/fdroid/repo?fingerprint=7e6c313936c7251b6a954263c21dbdbbdc4e7670cf89452ff31e8ed671464527)
+
+To add the repository manually, open F-Droid → Settings → Repositories and use:
+
+- Address: `https://mrjeffagency.github.io/Mja-edited/fdroid/repo`
+- Fingerprint: `7E:6C:31:39:36:C7:25:1B:6A:95:42:63:C2:1D:BD:BB:DC:4E:76:70:CF:89:45:2F:F3:1E:8E:D6:71:46:45:27`
+
 ## • Project Structure
 
 <pre>
