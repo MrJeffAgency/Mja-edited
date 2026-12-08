@@ -65,6 +65,17 @@ android {
                 }
             }
         }
+        getByName("debug") {
+            if (storeFile == null) {
+                val bundledKey = file("debug.keystore")
+                if (bundledKey.exists()) {
+                    storeFile = bundledKey
+                    storePassword = "android"
+                    keyAlias = "androiddebugkey"
+                    keyPassword = "android"
+                }
+            }
+        }
     }
     buildTypes {
         getByName("debug") {

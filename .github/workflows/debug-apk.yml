@@ -27,19 +27,6 @@ jobs:
           node-version: "lts/*"
           cache: "npm"
 
-      - name: Inject signing files
-        env:
-          KEYSTORE_CONTENT: ${{ secrets.KEYSTORE_CONTENT }}
-          BUILD_JSON_CONTENT: ${{ secrets.BUILD_JSON_CONTENT }}
-        run: |
-          if [ -n "$KEYSTORE_CONTENT" ] && [ -n "$BUILD_JSON_CONTENT" ]; then
-            echo "$KEYSTORE_CONTENT" | base64 -d > /tmp/app-debug.keystore
-            echo "$BUILD_JSON_CONTENT" | base64 -d > build.json
-            echo "Signing with the shared keystore so debug builds keep a stable signature."
-          else
-            echo "::warning title=Signing secrets missing::Falling back to a throwaway debug key. This APK cannot update an existing install."
-          fi
-
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
@@ -59,6 +46,3 @@ jobs:
         with:
           name: mja-edited-debug-apk
           path: platforms/android/app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Cleanup signing files
-        run: rm -f /tmp/app-debug.keystore build.json
