@@ -28,7 +28,7 @@ const BUILDER_PLUGIN_URLS = [
 ];
 
 const RELEASE_URL =
-	"https://github.com/MrJeffAgency/Mja-edited/releases/tag/v1.13.8-debug";
+	"https://github.com/MrJeffAgency/Mja-edited/releases/tag/v1.13.9-debug";
 const RELEASE_API_URL =
 	"https://api.github.com/repos/MrJeffAgency/Mja-edited/releases?per_page=1";
 

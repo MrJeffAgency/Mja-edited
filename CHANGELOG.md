@@ -1,5 +1,13 @@
 # Change Log
 
+## v1.13.9
+
+- Discord: updated the community invite to https://discord.gg/RR4ks43Apn.
+- About: removed the Instagram link.
+- Plugin store: added mja-builder, an Android Studio-style Gradle builder for APK/AAB projects, with its Additional Language Modes dependency.
+- Plugin store: icons, download counts and FAQs now come from the updated API.
+- Telegram: `/release` posts the release URL to the channel and reports whether the post succeeded.
+
 ## v1.13.8
 
 - Cursor controller: a new quick tools knob for moving the caret precisely by dragging, with settings to configure it. Its settings are disabled while quick tools are off.
