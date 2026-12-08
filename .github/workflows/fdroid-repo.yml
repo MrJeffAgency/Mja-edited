@@ -1,0 +1,96 @@
+name: F-Droid Repo
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag that contains the APK
+        required: true
+        default: v1.13.9-debug
+      apk_name:
+        description: APK asset name in that release
+        required: true
+        default: mja-edited-debug.apk
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: fdroid-repo
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    name: Publish F-Droid repository
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install fdroidserver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fdroidserver
+
+      - name: Download APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/incoming"
+          gh release download "${{ inputs.release_tag }}" \
+            --pattern "${{ inputs.apk_name }}" \
+            --dir "$RUNNER_TEMP/incoming"
+          ls -l "$RUNNER_TEMP/incoming"
+
+      - name: Build repository
+        env:
+          KEYSTORE_BASE64: ${{ secrets.FDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
+          KEY_PASS: ${{ secrets.FDROID_KEY_PASS }}
+          KEY_ALIAS: ${{ secrets.FDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/fdroid"
+          mkdir -p "$work/repo" "$work/metadata"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$work/repo.keystore"
+          cp "$RUNNER_TEMP/incoming/"*.apk "$work/repo/"
+          cp fdroid/metadata/com.mjaedited.app.yml "$work/metadata/"
+          cat > "$work/config.yml" <<EOF
+          repo_url: https://mrjeffagency.github.io/Mja-edited
+          repo_name: mja-edited
+          repo_description: >-
+            mja-edited builds published from GitHub Actions.
+          archive_older: 0
+          make_current_version_link: false
+          keystore: repo.keystore
+          repo_keyalias: ${KEY_ALIAS}
+          keystorepass: ${KEYSTORE_PASS}
+          keypass: ${KEY_PASS}
+          keydname: CN=mja-edited F-Droid Repo, O=MrJeffAgency, C=US
+          EOF
+          cd "$work"
+          fdroid update --create-metadata
+          ls -l repo
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/fdroid/repo
+
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

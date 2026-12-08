@@ -1,0 +1,21 @@
+Categories:
+  - Development
+License: MIT
+AuthorName: MrJeffAgency
+AuthorWebSite: https://github.com/MrJeffAgency
+WebSite: https://github.com/MrJeffAgency/Mja-edited
+SourceCode: https://github.com/MrJeffAgency/Mja-edited
+IssueTracker: https://github.com/MrJeffAgency/Mja-edited/issues
+Changelog: https://github.com/MrJeffAgency/Mja-edited/blob/main/CHANGELOG.md
+AutoName: mja-edited
+Summary: Mobile code editor with a Linux terminal and plugin store
+Description: |-
+  mja-edited is a mobile code editor with syntax highlighting, a built-in
+  Alpine Linux terminal, Git and SSH support, and a community plugin store.
+
+  This repository publishes the debug APK built by GitHub Actions. It is
+  signed with the project debug key, so updates install in place.
+
+  Source code: https://github.com/MrJeffAgency/Mja-edited
+RepoType: git
+Repo: https://github.com/MrJeffAgency/Mja-edited.git
