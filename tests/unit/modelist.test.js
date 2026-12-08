@@ -198,12 +198,16 @@ describe("getModeForPath", () => {
 		registerTestMode("mjaeditedbench-first", "mjaeditedbench");
 		registerTestMode("mjaeditedbench-second", "mjaeditedbench");
 
-		expect(getModeForPath("demo.mjaeditedbench").name).toBe("mjaeditedbench-second");
+		expect(getModeForPath("demo.mjaeditedbench").name).toBe(
+			"mjaeditedbench-second",
+		);
 
 		removeMode("mjaeditedbench-second");
 		addedModes.pop();
 
-		expect(getModeForPath("demo.mjaeditedbench").name).toBe("mjaeditedbench-first");
+		expect(getModeForPath("demo.mjaeditedbench").name).toBe(
+			"mjaeditedbench-first",
+		);
 	});
 
 	it("keeps anchored filenames ahead of generic extensions", () => {
@@ -242,7 +246,9 @@ describe("getModeForPath", () => {
 		expect(getModeForPath("mjaeditedpluginfile").name).toBe(
 			legacyGetModeForPath("mjaeditedpluginfile").name,
 		);
-		expect(getModeForPath("mjaeditedpluginfile").name).toBe("mjaedited-regex-foo");
+		expect(getModeForPath("mjaeditedpluginfile").name).toBe(
+			"mjaedited-regex-foo",
+		);
 	});
 
 	it("stores the normalized formatAs mode", () => {
@@ -285,7 +291,9 @@ describe("getModeForPath", () => {
 	it("invalidates plugin registrations immediately", () => {
 		registerTestMode("mjaeditedpluginmode", "mjaeditedpluginmode");
 
-		expect(getModeForPath("demo.mjaeditedpluginmode").name).toBe("mjaeditedpluginmode");
+		expect(getModeForPath("demo.mjaeditedpluginmode").name).toBe(
+			"mjaeditedpluginmode",
+		);
 		expect(getModes().some((mode) => mode.name === "mjaeditedpluginmode")).toBe(
 			true,
 		);
@@ -304,7 +312,9 @@ describe("getModeForPath", () => {
 			legacyGetModeForPath("types.d.ts").name,
 		);
 		expect(getModeForPath("types.d.ts").name).toBe("mjaedited-long-ts");
-		expect(getModeForPath("file.verylongextension").name).toBe("mjaedited-long-ts");
+		expect(getModeForPath("file.verylongextension").name).toBe(
+			"mjaedited-long-ts",
+		);
 		expect(getModeForPath("file.ts").name).toBe("mjaedited-long-ts");
 	});
 

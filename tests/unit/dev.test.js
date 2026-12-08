@@ -47,7 +47,10 @@ test.each([
 		device: false,
 	});
 	vi.stubEnv("MJAEDITED_PLATFORM", "ios");
-	expect(getAppConfig()).toEqual({ targetId: "app.mjaedited", variant: "free" });
+	expect(getAppConfig()).toEqual({
+		targetId: "app.mjaedited",
+		variant: "free",
+	});
 	expect(parseOptions([])).toMatchObject({
 		targetId: androidPackageId,
 		variant,

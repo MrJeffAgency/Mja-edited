@@ -4,8 +4,6 @@
  * Provides inline hints (type annotations, parameter names, etc.) from language servers.
  */
 
-import type { LSPClient, LSPClientExtension } from "@mja-edited/lsp-client";
-import { LSPPlugin } from "@mja-edited/lsp-client";
 import type { Extension, Range } from "@codemirror/state";
 import { RangeSet, StateEffect, StateField } from "@codemirror/state";
 import {
@@ -16,6 +14,8 @@ import {
 	type ViewUpdate,
 	WidgetType,
 } from "@codemirror/view";
+import type { LSPClient, LSPClientExtension } from "@mja-edited/lsp-client";
+import { LSPPlugin } from "@mja-edited/lsp-client";
 import type {
 	InlayHint,
 	InlayHintLabelPart,

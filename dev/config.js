@@ -48,7 +48,9 @@ function getAppConfig(platform = process.env.MJAEDITED_PLATFORM || "android") {
 	};
 }
 
-function getWebBundlePath(platform = process.env.MJAEDITED_PLATFORM || "android") {
+function getWebBundlePath(
+	platform = process.env.MJAEDITED_PLATFORM || "android",
+) {
 	return path.resolve(
 		__dirname,
 		"..",

@@ -1,7 +1,7 @@
 import { Window } from "happy-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import parseMjaEditedAPIURL from "../../src/lib/mjaeditedApi";
 import installAPIFetch from "../../src/lib/apiFetch";
+import parseMjaEditedAPIURL from "../../src/lib/mjaeditedApi";
 import installAPITransport from "../../src/platforms/ios/api";
 
 let window;
@@ -94,7 +94,9 @@ test("polyfill module protects the installed iOS transport and preserves API rou
 		expect(options.headers.get("X-MjaEdited-Credentials")).toBe("include");
 		expect(await response.text()).toBe("authenticated");
 	}
-	const request = new window.Request("https://service.mja-edited.app/api/login");
+	const request = new window.Request(
+		"https://service.mja-edited.app/api/login",
+	);
 	await window.fetch(request);
 	expect(
 		transport.mock.calls.at(-1)[1].headers.get("X-MjaEdited-Credentials"),
@@ -136,19 +138,25 @@ test("does not force credentials on lookalikes, malformed hosts or non-API URLs"
 
 test("preserves legacy Request and URL passthrough and forced credentials for strings", async () => {
 	installAPIFetch(window);
-	const request = new window.Request("https://service.mja-edited.app/api/send", {
-		method: "POST",
-		body: "message",
-		headers: { "X-Test": "value" },
-	});
+	const request = new window.Request(
+		"https://service.mja-edited.app/api/send",
+		{
+			method: "POST",
+			body: "message",
+			headers: { "X-Test": "value" },
+		},
+	);
 	await window.fetch(request);
 	expect(transport).toHaveBeenLastCalledWith(request, undefined);
 	expect(await request.text()).toBe("message");
 	expect(request.headers.get("X-Test")).toBe("value");
 
-	const anonymous = new window.Request("https://service.mja-edited.app/api/login", {
-		credentials: "omit",
-	});
+	const anonymous = new window.Request(
+		"https://service.mja-edited.app/api/login",
+		{
+			credentials: "omit",
+		},
+	);
 	await window.fetch(anonymous);
 	expect(transport).toHaveBeenLastCalledWith(anonymous, undefined);
 	await window.fetch(anonymous, { credentials: "include" });
@@ -167,9 +175,12 @@ test("preserves legacy Request and URL passthrough and forced credentials for st
 test("relative API URLs require an explicit trusted base", () => {
 	expect(parseMjaEditedAPIURL("/api/login")).toBeNull();
 	expect(
-		parseMjaEditedAPIURL("/api/login", "https://service.mja-edited.app/")?.origin,
+		parseMjaEditedAPIURL("/api/login", "https://service.mja-edited.app/")
+			?.origin,
 	).toBe("https://service.mja-edited.app");
-	expect(parseMjaEditedAPIURL("/api/login", "https://example.test/")).toBeNull();
+	expect(
+		parseMjaEditedAPIURL("/api/login", "https://example.test/"),
+	).toBeNull();
 });
 
 test("keeps fetching strings and URLs when the target has no Request constructor", async () => {
@@ -207,5 +218,7 @@ test("warns and preserves an externally locked fetch", async () => {
 		"mja-edited left the existing fetch unchanged because it is non-configurable.",
 	);
 	await target.fetch("https://mja-edited.app/api/login");
-	expect(transport).toHaveBeenLastCalledWith("https://mja-edited.app/api/login");
+	expect(transport).toHaveBeenLastCalledWith(
+		"https://mja-edited.app/api/login",
+	);
 });

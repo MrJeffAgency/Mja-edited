@@ -45,7 +45,9 @@ test("Alpine repairs legacy caches and retries a failed reconfiguration", () => 
 });
 
 function createFixture() {
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), "mjaedited-alpine-build-"));
+	const root = fs.mkdtempSync(
+		path.join(os.tmpdir(), "mjaedited-alpine-build-"),
+	);
 	directories.push(root);
 	const tools = path.join(root, "tools");
 	const derived = path.join(root, "derived");

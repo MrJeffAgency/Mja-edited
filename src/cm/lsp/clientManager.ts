@@ -1,3 +1,6 @@
+import { getIndentUnit, indentUnit } from "@codemirror/language";
+import { EditorState, Extension, Facet, MapMode } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
 import type {
 	LSPClientExtension,
 	LSPPluginOptions,
@@ -8,9 +11,6 @@ import {
 	serverCompletion,
 	serverDiagnostics,
 } from "@mja-edited/lsp-client";
-import { getIndentUnit, indentUnit } from "@codemirror/language";
-import { EditorState, Extension, Facet, MapMode } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
 import lspStatusBar from "components/lspStatusBar";
 import notificationManager from "lib/notificationManager";
 import Uri from "utils/Uri";
@@ -666,7 +666,8 @@ export class LspClientManager {
 			const existing = this.#clients.get(key)!;
 			// For workspace folders mode, add the new folder to the existing server
 			if (useWsFolders && normalizedRootUri) {
-				const workspace = existing.client.workspace as MjaEditedWorkspace | null;
+				const workspace = existing.client
+					.workspace as MjaEditedWorkspace | null;
 				if (workspace && !workspace.hasWorkspaceFolder(normalizedRootUri)) {
 					workspace.addWorkspaceFolder(normalizedRootUri);
 				}

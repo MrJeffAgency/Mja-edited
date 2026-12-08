@@ -39,7 +39,9 @@ it("renders API FAQs in the app, sanitizes answers, and searches questions and a
 	first.open = true;
 	first.dispatchEvent(new Event("toggle"));
 	expect(first.querySelector("strong").textContent).toBe("Open folder");
-	expect(first.querySelector("a").href).toBe("https://mja-edited.app/faqs/folders");
+	expect(first.querySelector("a").href).toBe(
+		"https://mja-edited.app/faqs/folders",
+	);
 	expect(first.querySelector("script, [onerror]")).toBeNull();
 	expect(page.querySelector(".faq-count").textContent.trim()).toBe("2 results");
 	expect(page.querySelector("input")).toBeNull();

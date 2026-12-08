@@ -151,7 +151,9 @@ function create($container, $toggler) {
 							{Boolean(user.verified) && (
 								<span className="icon verified badge"></span>
 							)}
-							{Boolean(user.mjaedited_pro) && <span className="badge">Pro</span>}
+							{Boolean(user.mjaedited_pro) && (
+								<span className="badge">Pro</span>
+							)}
 						</div>
 					);
 				}

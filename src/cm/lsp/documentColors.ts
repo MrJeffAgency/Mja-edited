@@ -1,4 +1,3 @@
-import type { LSPClient, LSPClientExtension } from "@mja-edited/lsp-client";
 import type { Extension, Range } from "@codemirror/state";
 import { MapMode, StateEffect, StateField } from "@codemirror/state";
 import {
@@ -8,6 +7,7 @@ import {
 	ViewPlugin,
 	type ViewUpdate,
 } from "@codemirror/view";
+import type { LSPClient, LSPClientExtension } from "@mja-edited/lsp-client";
 import appSettings from "lib/settings";
 import type {
 	Color,

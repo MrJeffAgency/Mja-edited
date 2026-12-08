@@ -43,8 +43,6 @@ import intentHandler, {
 import keyboardHandler, { keydownState } from "handlers/keyboard";
 import quickToolsInit from "handlers/quickToolsInit";
 import windowResize from "handlers/windowResize";
-import mjaedited from "lib/mjaedited";
-import parseMjaEditedAPIURL from "lib/mjaeditedApi";
 import actionStack from "lib/actionStack";
 import adRewards from "lib/adRewards";
 import ajax from "lib/ajax";
@@ -60,6 +58,8 @@ import fonts from "lib/fonts";
 import lang from "lib/lang";
 import loadPlugins from "lib/loadPlugins";
 import Logger from "lib/logger";
+import mjaedited from "lib/mjaedited";
+import parseMjaEditedAPIURL from "lib/mjaeditedApi";
 import notificationManager from "lib/notificationManager";
 import openFolder, { addedFolder } from "lib/openFolder";
 import platform from "lib/platform";
@@ -167,7 +167,8 @@ async function onDeviceReady() {
 	// instead of blocking it. StoreKit verifies cached entitlements even when
 	// the device is offline, so iOS never trusts the stored flag.
 	config.HAS_PRO =
-		!isFreePackage || (!platform.isIOS && localStorage.mjaedited_pro === "true");
+		!isFreePackage ||
+		(!platform.isIOS && localStorage.mjaedited_pro === "true");
 	const proPurchaseCheck = verifyProPurchase(isFreePackage, logger);
 	// Paid builds are always Pro, so only a free build's check can change it.
 	proStatusReady = isFreePackage ? proPurchaseCheck : Promise.resolve();

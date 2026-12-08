@@ -1,5 +1,5 @@
-import { LSPPlugin } from "@mja-edited/lsp-client";
 import type { Command, EditorView } from "@codemirror/view";
+import { LSPPlugin } from "@mja-edited/lsp-client";
 import { showReferencesPanel } from "components/referencesPanel";
 import { navigateToReference } from "components/referencesPanel/utils";
 import toast from "components/toast";

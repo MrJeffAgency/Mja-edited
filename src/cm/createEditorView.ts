@@ -1,6 +1,6 @@
-import { CanvasView, type CanvasViewConfig } from "@mja-edited/canvas-view";
 import type { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
+import { CanvasView, type CanvasViewConfig } from "@mja-edited/canvas-view";
 
 /**
  * The editor renderers mja-edited can create. "dom" is CodeMirror's own

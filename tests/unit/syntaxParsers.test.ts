@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 
-import { parserFingerprint } from "@mja-edited/canvas-view";
 import { language } from "@codemirror/language";
 import { EditorState, type Extension } from "@codemirror/state";
+import { parserFingerprint } from "@mja-edited/canvas-view";
 import { getMode } from "cm/modelist";
 import { syntaxParsers } from "cm/syntaxParsers";
 import { describe, expect, it, vi } from "vitest";

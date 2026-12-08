@@ -12,14 +12,17 @@ jobs:
   check-author:
     runs-on: ubuntu-latest
     if: github.repository_owner == 'mrjeffagency' && github.event.head_commit.message != ''
+    env:
+      CONGRATS_TOKEN: ${{ secrets.CONGRATSBOT_GITHUB_TOKEN }}
     outputs:
       should_congratulate: ${{ steps.check.outputs.should_congratulate }}
     steps:
       - name: Check PR author
         id: check
+        if: env.CONGRATS_TOKEN != ''
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
-          github-token: ${{ secrets.CONGRATSBOT_GITHUB_TOKEN }}
+          github-token: ${{ env.CONGRATS_TOKEN }}
           script: |
             const { owner, repo } = context.repo;
             const sha = context.sha;

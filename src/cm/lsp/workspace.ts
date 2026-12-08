@@ -1,7 +1,7 @@
-import type { WorkspaceFile } from "@mja-edited/lsp-client";
-import { LSPPlugin, Workspace } from "@mja-edited/lsp-client";
 import type { Text, TransactionSpec } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
+import type { WorkspaceFile } from "@mja-edited/lsp-client";
+import { LSPPlugin, Workspace } from "@mja-edited/lsp-client";
 import { getModeForPath } from "cm/modelist";
 import { forgetPullDiagnostics, schedulePullDiagnostics } from "./diagnostics";
 import { addLspLogFor, type LspLogLevel } from "./logs";

@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 
-import { cssThemeSpec, parseColor, themeCSSOf } from "@mja-edited/canvas-view";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { EditorView } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
+import { cssThemeSpec, parseColor, themeCSSOf } from "@mja-edited/canvas-view";
 import {
 	fontSizeToPx,
 	getCanvasDisplayOptions,

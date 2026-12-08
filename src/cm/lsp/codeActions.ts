@@ -1,5 +1,5 @@
-import { LSPPlugin } from "@mja-edited/lsp-client";
 import { EditorView } from "@codemirror/view";
+import { LSPPlugin } from "@mja-edited/lsp-client";
 import { focusEditorIfEditable } from "cm/editorReadOnly";
 import toast from "components/toast";
 import select from "dialogs/select";

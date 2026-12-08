@@ -8,12 +8,12 @@ import {
 	resolveJsTsLanguageId,
 } from "./servers/shared";
 import type {
-	MjaEditedClientConfig,
 	BridgeConfig,
 	LanguageResolverContext,
 	LauncherConfig,
 	LspServerDefinition,
 	LspServerManifest,
+	MjaEditedClientConfig,
 	RegistryEventListener,
 	RegistryEventType,
 	RootUriContext,

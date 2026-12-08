@@ -1,5 +1,3 @@
-import type { LSPClient } from "@mja-edited/lsp-client";
-import { LSPPlugin } from "@mja-edited/lsp-client";
 import {
 	highlightingFor,
 	type Language,
@@ -27,6 +25,8 @@ import {
 	type ViewUpdate,
 } from "@codemirror/view";
 import { highlightCode } from "@lezer/highlight";
+import type { LSPClient } from "@mja-edited/lsp-client";
+import { LSPPlugin } from "@mja-edited/lsp-client";
 import { navigateToReference } from "components/referencesPanel/utils";
 import type {
 	HoverParams,

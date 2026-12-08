@@ -1,7 +1,7 @@
-import type { CanvasWidgetSpec } from "@mja-edited/canvas-view";
-import type { LSPClient } from "@mja-edited/lsp-client";
 import type { Range } from "@codemirror/state";
 import { Decoration, EditorView, WidgetType } from "@codemirror/view";
+import type { CanvasWidgetSpec } from "@mja-edited/canvas-view";
+import type { LSPClient } from "@mja-edited/lsp-client";
 import pickColor from "dialogs/color";
 import color from "utils/color";
 import type { Color as LspColor } from "vscode-languageserver-types";

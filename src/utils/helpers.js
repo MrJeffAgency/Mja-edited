@@ -421,7 +421,11 @@ export default {
 			: "";
 		const getTargetUri = (baseUri, name, index) => {
 			if (
-				!(isExternalStorageUri || isTermuxUri || isMjaEditedTerminalPublicSafUri)
+				!(
+					isExternalStorageUri ||
+					isTermuxUri ||
+					isMjaEditedTerminalPublicSafUri
+				)
 			) {
 				return Url.join(baseUri, name);
 			}

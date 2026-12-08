@@ -232,7 +232,9 @@ describe("shared Pro purchase flow", () => {
 		const assertion = expect(pending).rejects.toBeDefined();
 		if (kind === "empty purchase") purchaseUpdated([]);
 		if (kind === "pending")
-			purchaseUpdated([{ productIds: ["mjaedited_pro_new"], purchaseState: 2 }]);
+			purchaseUpdated([
+				{ productIds: ["mjaedited_pro_new"], purchaseState: 2 },
+			]);
 		if (kind === "cancel") purchaseError(1);
 		await assertion;
 		expect(mocks.loader.destroy).toHaveBeenCalledOnce();
@@ -274,7 +276,11 @@ describe("shared Pro purchase flow", () => {
 		await assertion;
 		expect(mocks.config.HAS_PRO).toBe(false);
 		purchaseUpdated([
-			{ productIds: ["mjaedited_pro_new"], purchaseState: 1, isAcknowledged: true },
+			{
+				productIds: ["mjaedited_pro_new"],
+				purchaseState: 1,
+				isAcknowledged: true,
+			},
 		]);
 		expect(mocks.config.HAS_PRO).toBe(true);
 		expect(mocks.alert).toHaveBeenCalledExactlyOnceWith("Success", "Thanks");

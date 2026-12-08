@@ -1,10 +1,10 @@
-import { LSPPlugin } from "@mja-edited/lsp-client";
 import {
 	type Command,
 	EditorView,
 	type KeyBinding,
 	keymap,
 } from "@codemirror/view";
+import { LSPPlugin } from "@mja-edited/lsp-client";
 import prompt from "dialogs/prompt";
 import type * as lsp from "vscode-languageserver-protocol";
 import { addLspLogFor } from "./logs";
@@ -293,4 +293,5 @@ export const mjaeditedRenameKeymap: readonly KeyBinding[] = [
 	{ key: "F2", run: renameSymbol, preventDefault: true },
 ];
 
-export const mjaeditedRenameExtension = () => keymap.of([...mjaeditedRenameKeymap]);
+export const mjaeditedRenameExtension = () =>
+	keymap.of([...mjaeditedRenameKeymap]);

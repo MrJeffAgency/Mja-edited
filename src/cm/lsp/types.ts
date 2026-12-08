@@ -1,3 +1,6 @@
+import type { Language } from "@codemirror/language";
+import type { ChangeSet, Extension, MapMode, Text } from "@codemirror/state";
+import type { EditorView } from "@codemirror/view";
 import type {
 	LSPClient,
 	LSPClientConfig,
@@ -6,9 +9,6 @@ import type {
 	Workspace,
 	WorkspaceFile,
 } from "@mja-edited/lsp-client";
-import type { Language } from "@codemirror/language";
-import type { ChangeSet, Extension, MapMode, Text } from "@codemirror/state";
-import type { EditorView } from "@codemirror/view";
 
 import type {
 	Diagnostic as LSPDiagnostic,

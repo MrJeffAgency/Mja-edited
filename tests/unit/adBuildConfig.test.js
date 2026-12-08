@@ -8,7 +8,9 @@ const require = createRequire(import.meta.url);
 const { rspack } = require("@rspack/core");
 const buildConfig = require("../../rspack.config.js");
 const ads = require("../../ads.json");
-const directory = fs.mkdtempSync(path.join(os.tmpdir(), "mjaedited-ad-config-"));
+const directory = fs.mkdtempSync(
+	path.join(os.tmpdir(), "mjaedited-ad-config-"),
+);
 const entry = path.join(directory, "entry.js");
 
 fs.writeFileSync(

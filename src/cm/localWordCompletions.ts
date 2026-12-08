@@ -1,9 +1,9 @@
-import { completeWords, wordIndex } from "@mja-edited/canvas-view";
 import {
 	type CompletionSource,
 	completeAnyWord,
 } from "@codemirror/autocomplete";
 import { EditorState, type Extension } from "@codemirror/state";
+import { completeWords, wordIndex } from "@mja-edited/canvas-view";
 import { isCanvasView } from "cm/createEditorView";
 
 /**

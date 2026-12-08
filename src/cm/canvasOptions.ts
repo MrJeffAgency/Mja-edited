@@ -1,3 +1,4 @@
+import { tags as t } from "@lezer/highlight";
 import {
 	type CanvasThemeSpec,
 	CanvasView,
@@ -6,7 +7,6 @@ import {
 	parseColor,
 	type TokenStyleSpec,
 } from "@mja-edited/canvas-view";
-import { tags as t } from "@lezer/highlight";
 import { getRainbowBracketColors } from "cm/rainbowBrackets";
 import { getThemeById, getThemeConfig } from "cm/themes";
 

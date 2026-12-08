@@ -85,7 +85,10 @@ export function getLspLogServerId(source: unknown): string | null {
 		Object.prototype.hasOwnProperty.call(source, "client")
 			? (source as { client?: unknown }).client
 			: source;
-	const metadata = client as { __mjaeditedServerId?: unknown } | null | undefined;
+	const metadata = client as
+		| { __mjaeditedServerId?: unknown }
+		| null
+		| undefined;
 	const serverId = metadata?.__mjaeditedServerId;
 	return typeof serverId === "string" && serverId.trim()
 		? serverId.trim()

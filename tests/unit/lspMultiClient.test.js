@@ -1,5 +1,9 @@
 // @vitest-environment happy-dom
 
+import { CompletionContext } from "@codemirror/autocomplete";
+import { forEachDiagnostic } from "@codemirror/lint";
+import { Compartment } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
 import {
 	LSPClient,
 	LSPPlugin,
@@ -7,10 +11,6 @@ import {
 	serverDiagnostics,
 	Workspace,
 } from "@mja-edited/lsp-client";
-import { CompletionContext } from "@codemirror/autocomplete";
-import { forEachDiagnostic } from "@codemirror/lint";
-import { Compartment } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
 import {
 	getLspDiagnostics,
 	lspDiagnosticsAutoSyncExtension,

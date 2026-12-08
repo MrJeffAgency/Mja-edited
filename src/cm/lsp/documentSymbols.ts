@@ -4,8 +4,8 @@
  * Provides document symbol information (functions, classes, variables, etc.) from language servers.
  */
 
-import { LSPPlugin } from "@mja-edited/lsp-client";
 import type { EditorView } from "@codemirror/view";
+import { LSPPlugin } from "@mja-edited/lsp-client";
 import { focusEditorIfEditable } from "cm/editorReadOnly";
 import type {
 	DocumentSymbol,

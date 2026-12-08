@@ -4,7 +4,7 @@ import toast from "components/toast";
 import { loadLspClient } from "./clientLoader";
 import { supportsBuiltinFormatting } from "./formattingSupport";
 import serverRegistry from "./serverRegistry";
-import type { MjaEditedApi, FileMetadata } from "./types";
+import type { FileMetadata, MjaEditedApi } from "./types";
 
 interface Mode {
 	name?: string;

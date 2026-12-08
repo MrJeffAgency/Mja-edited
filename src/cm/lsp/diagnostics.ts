@@ -1,4 +1,3 @@
-import type { LSPClient } from "@mja-edited/lsp-client";
 import { Diagnostic, linter, lintGutter } from "@codemirror/lint";
 import type { Extension } from "@codemirror/state";
 import {
@@ -8,6 +7,7 @@ import {
 	StateField,
 } from "@codemirror/state";
 import { type EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
+import type { LSPClient } from "@mja-edited/lsp-client";
 import { getAllLspPlugins, getLspPlugin } from "./clientLoader";
 import { addLspLogFor } from "./logs";
 import { safeLspPositionToOffset } from "./positionUtils";

@@ -1,6 +1,6 @@
 import fsOperation from "fileSystem";
-import { LSPPlugin } from "@mja-edited/lsp-client";
 import type { EditorView } from "@codemirror/view";
+import { LSPPlugin } from "@mja-edited/lsp-client";
 import { getDocText } from "cm/editorUtils";
 import {
 	openReferencesTab,

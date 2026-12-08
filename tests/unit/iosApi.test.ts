@@ -103,7 +103,9 @@ test("only routes mja-edited HTTPS API requests through the iOS transport", asyn
 			headers: Record<string, string>;
 		};
 		expect(state.openArgs[1]).toBe("mjaedited://localhost/__api__/login");
-		expect(state.headers["X-MjaEdited-API-Origin"]).toBe(new URL(origin).origin);
+		expect(state.headers["X-MjaEdited-API-Origin"]).toBe(
+			new URL(origin).origin,
+		);
 		expect(state.headers["X-MjaEdited-Credentials"]).toBe("include");
 	}
 });
@@ -112,7 +114,9 @@ test("retains Request bodies, content types, cancellation and response URLs", as
 	transport.mockImplementation(
 		async () =>
 			new Response("ok", {
-				headers: { "X-MjaEdited-Response-URL": "https://mja-edited.app/api/final" },
+				headers: {
+					"X-MjaEdited-Response-URL": "https://mja-edited.app/api/final",
+				},
 			}),
 	);
 	const controller = new AbortController();

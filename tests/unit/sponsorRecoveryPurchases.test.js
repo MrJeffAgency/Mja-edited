@@ -260,7 +260,10 @@ it("prunes duplicate receipt fields from an older journal without losing registr
 		details: { name: "Sponsor", email: "sponsor@example.test" },
 		registered: "https://example.test/api",
 	};
-	localStorage.setItem("sponsor_pending_app.mjaedited", JSON.stringify([record]));
+	localStorage.setItem(
+		"sponsor_pending_app.mjaedited",
+		JSON.stringify([record]),
+	);
 	f.pending.remember([], new Set());
 	expect(f.pending.list()).toEqual([{ ...record, purchase }]);
 });

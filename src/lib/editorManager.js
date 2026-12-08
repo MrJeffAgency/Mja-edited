@@ -1,5 +1,4 @@
 import sidebarApps from "sidebarApps";
-import { clickExtendsSelection } from "@mja-edited/canvas-view";
 import { indentUnit, language as languageFacet } from "@codemirror/language";
 import { search } from "@codemirror/search";
 import {
@@ -21,6 +20,7 @@ import {
 	lineNumbers,
 	placeholder,
 } from "@codemirror/view";
+import { clickExtendsSelection } from "@mja-edited/canvas-view";
 import createBaseExtensions from "cm/baseExtensions";
 import {
 	getCanvasBackend,
