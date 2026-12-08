@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
 
 jobs:
   build:
@@ -46,3 +47,30 @@ jobs:
         with:
           name: mja-edited-debug-apk
           path: platforms/android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Read version
+        id: version
+        run: |
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "tag=v$(node -p "require('./package.json').version")-debug" >> "$GITHUB_OUTPUT"
+
+      - name: Publish debug release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          apk="$RUNNER_TEMP/mja-edited-debug.apk"
+          cp platforms/android/app/build/outputs/apk/debug/app-debug.apk "$apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$apk" --clobber
+          else
+            gh release create "$TAG" "$apk" \
+              --target "$GITHUB_SHA" \
+              --title "mja-edited $VERSION debug" \
+              --notes "Debug APK built from $GITHUB_SHA." \
+              --prerelease
+          fi
+          gh workflow run fdroid-repo.yml --ref main \
+            -f release_tag="$TAG" \
+            -f apk_name="mja-edited-debug.apk"
