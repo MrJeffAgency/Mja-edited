@@ -50,12 +50,14 @@ android {
     }
     signingConfigs {
         create("release")
+        var debugConfigured = false
         val configFile = file("../../../build.json")
         if (configFile.exists()) {
             val signingConfigurations = configFile.parseJsonObject().jsonObject("android")
             listOf("debug", "release").forEach { type ->
                 val config = signingConfigurations?.jsonObject(type) ?: return@forEach
                 val keystore = config["keystore"] as? String ?: return@forEach
+                if (type == "debug") debugConfigured = true
                 getByName(type) {
                     storeFile = if (File(keystore).isAbsolute) file(keystore) else file("../../../$keystore")
                     storePassword = config["storePassword"] as? String
@@ -65,15 +67,13 @@ android {
                 }
             }
         }
-        getByName("debug") {
-            if (storeFile == null) {
-                val bundledKey = file("debug.keystore")
-                if (bundledKey.exists()) {
-                    storeFile = bundledKey
-                    storePassword = "android"
-                    keyAlias = "androiddebugkey"
-                    keyPassword = "android"
-                }
+        val bundledKey = file("debug.keystore")
+        if (!debugConfigured && bundledKey.exists()) {
+            getByName("debug") {
+                storeFile = bundledKey
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
             }
         }
     }
