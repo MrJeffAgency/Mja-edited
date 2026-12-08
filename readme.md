@@ -33,7 +33,7 @@ mja-edited is a web app running in a native WebView shell, with its own native s
 
 You can get mja-edited Editor from popular platforms:
 
-[<img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" alt="Get it on Google Play" height="60">](https://play.google.com/store/apps/details?id=com.mjaedited.appfree) [<img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="Download on the App Store" height="40">](https://apps.apple.com/app/id6815644799)
+[<img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" alt="Get it on Google Play" height="60">](https://play.google.com/store/apps/details?id=com.mjaedited.appfree)
 
 You can also download the latest test build directly from the [debug APK release](https://github.com/mrjeffagency/mja-edited/releases/tag/v1.13.9-debug).
 
