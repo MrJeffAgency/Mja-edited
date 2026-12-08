@@ -41,9 +41,8 @@ const config = {
 	DOCS_URL: "https://github.com/mrjeffagency/mja-edited#readme",
 	GITHUB_URL: "https://github.com/mrjeffagency/mja-edited",
 	TELEGRAM_URL: "https://t.me/Mjaedited",
-	DISCORD_URL: "https://discord.gg/nDqZsh7Rqz",
+	DISCORD_URL: "https://discord.gg/RR4ks43Apn",
 	TWITTER_URL: "https://x.com/mja_edited",
-	INSTAGRAM_URL: "https://www.instagram.com/mja-edited.app/",
 	MJA_URL: "https://github.com/mrjeffagency/mja-edited",
 
 	get HAS_PRO() {

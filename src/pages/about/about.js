@@ -83,12 +83,6 @@ export default function AboutInclude() {
 					</div>
 					Twitter
 				</a>
-				<a href={config.INSTAGRAM_URL} className="social-link">
-					<div className="social-icon">
-						<span className="icon instagram"></span>
-					</div>
-					Instagram
-				</a>
 				<a href={config.GITHUB_URL} className="social-link">
 					<div className="social-icon">
 						<span className="icon github"></span>
