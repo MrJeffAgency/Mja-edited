@@ -1,6 +1,8 @@
 name: F-Droid Repo
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       release_tag:
@@ -54,10 +56,12 @@ jobs:
       - name: Download APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+          APK_PATTERN: ${{ inputs.apk_name || '*.apk' }}
         run: |
           mkdir -p "$RUNNER_TEMP/incoming"
-          gh release download "${{ inputs.release_tag }}" \
-            --pattern "${{ inputs.apk_name }}" \
+          gh release download "$RELEASE_TAG" \
+            --pattern "$APK_PATTERN" \
             --dir "$RUNNER_TEMP/incoming"
           ls -l "$RUNNER_TEMP/incoming"
 
