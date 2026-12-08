@@ -38,10 +38,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Install fdroidserver
         run: |
           sudo apt-get update
-          sudo apt-get install -y fdroidserver
+          sudo apt-get install -y apksigner
+          python3 -m pip install --upgrade pip
+          python3 -m pip install "fdroidserver==2.4.6"
+          fdroid --version
 
       - name: Download APK
         env:
@@ -82,6 +90,10 @@ jobs:
           cd "$work"
           fdroid update --create-metadata
           ls -l repo
+          test -f repo/entry.json
+          test -f repo/entry.jar
+          test -f repo/index-v2.json
+          test -f repo/index-v1.jar
           mkdir -p "$RUNNER_TEMP/site/fdroid"
           cp -R "$work/repo" "$RUNNER_TEMP/site/fdroid/repo"
           test -f "$RUNNER_TEMP/site/fdroid/repo/index-v2.json"
