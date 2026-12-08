@@ -27,7 +27,7 @@ final class SSHBridgeTests: BridgeTestCase {
                 await call('createFile',[name,'mja-edited ✓']);
                 try { await call('createFile',[name,'overwrite']); throw Error('Overwrote existing file'); } catch(e) { if(e.message === 'Overwrote existing file') throw e; }
                 const entries = await call('lsDir',[folder]);
-                if(entries.length !== 1 || !entries[0].isFile || entries[0].length !== 9 || entries[0].url !== name) throw Error('Directory metadata changed ' + JSON.stringify(entries));
+                if(entries.length !== 1 || !entries[0].isFile || entries[0].length !== 14 || entries[0].url !== name) throw Error('Directory metadata changed ' + JSON.stringify(entries));
                 await call('getFile',[name,local]);
                 const textEntry = await new Promise((resolve,reject)=>window.resolveLocalFileSystemURL(local,resolve,reject));
                 if(await (await fetch(textEntry.toInternalURL())).text() !== 'mja-edited ✓') throw Error('Text download changed');
