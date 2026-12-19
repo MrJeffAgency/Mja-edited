@@ -42,7 +42,7 @@ https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/
 | Localhost (`com.delfinibnkadafi.localhost`) | 1.0.2 | Delfin Ibn Kadafi | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.delfinibnkadafi.localhost.zip` |
 | opencode (`com.jeff.opencode`) | 0.2.0 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.jeff.opencode/com.jeff.opencode.zip` |
 | OpenCode AI (`com.victozee.opencode`) | 0.3.1 | Victor | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.victozee.opencode.zip` |
-| Community Chat (`community.chat`) | 1.9.20 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/community.chat.zip` |
+| Community Chat (`community.chat`) | 1.9.25 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/Community_plugin.zip` |
 | Github Manager (`dev.rugved.githubmanager`) | 1.2.4 | Rugved | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/dev.rugved.githubmanager/dev.rugved.githubmanager.zip` |
 | Live Server (`liveserver`) | 2.1.3 | HACKESOFICE | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/liveserver/liveserver.zip` |
 | mja-builder (`mja.builder`) | 1.1.1 | rezvorck | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mja.builder.zip` |
@@ -76,7 +76,7 @@ https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.delfinibnkadafi.localhost.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.jeff.opencode/com.jeff.opencode.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/com.victozee.opencode.zip
-https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/community.chat.zip
+https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/Community_plugin.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/dev.rugved.githubmanager/dev.rugved.githubmanager.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/liveserver/liveserver.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mja.builder.zip
