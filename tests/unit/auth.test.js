@@ -56,9 +56,12 @@ test("coalesces native login without an extra request and invalidates the previo
 	expect(localStorage["cached-logged-in-user"]).toBeUndefined();
 	request.mockResolvedValue(new Response(JSON.stringify({ id: 8 })));
 	expect((await auth.getLoggedInUser()).id).toBe(8);
-	expect(request).toHaveBeenCalledWith("https://mja-edited.app/api/login", {
-		cache: "no-store",
-	});
+	expect(request).toHaveBeenCalledWith(
+		"https://mja-edited-api.hdo-box.workers.dev/api/login",
+		{
+			cache: "no-store",
+		},
+	);
 });
 
 test("a rejected account refresh clears cached account state", async () => {

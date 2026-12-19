@@ -1,4 +1,4 @@
-const BASE_URL = "https://github.com/mrjeffagency/mja-edited";
+const BASE_URL = "https://mja-edited.app";
 let hasPro = false;
 
 const config = {
