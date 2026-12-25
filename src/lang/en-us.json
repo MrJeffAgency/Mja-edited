@@ -36,6 +36,7 @@
 	"file is not supported": "File is not supported",
 	"file not supported": "This file type is not supported.",
 	"file too large": "File is to large to handle. Max file size allowed is {size}",
+	"file too large warning": "This file is larger than {size}. Opening it may be slow or crash the app. Open anyway?",
 	"file renamed": "file renamed",
 	"file saved": "file saved",
 	"folder added": "folder added",

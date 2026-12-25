@@ -295,23 +295,11 @@ check_binary_execution() {
 
     if [[ "$cmd_path" == /storage/* ]] || \
        [[ "$cmd_path" == /sdcard/* ]]; then
-        echo -e "\e[1;31m[!] ATTENTION REQUIRED\e[0m
-
-\e[1;31mThe binary is located in:\e[0m
-  \e[36m$cmd_path\e[0m
-
-\e[1;31mBinaries cannot be executed reliably from /sdcard or /storage.\e[0m
-These locations are backed by Android's external storage layer and do not support normal Linux executable permissions.
-
-Move your project or binary to a directory under:
-  \e[1;32m/home/\e[0m
-
-Example:
-  \e[1;32mmv myproject ~/myproject\e[0m
-  \e[1;32mcd ~/myproject\e[0m
-
-Then run the binary again.
-" >&2
+        if [ "${MJAEDITED_STORAGE_WARNED:-}" != "1" ]; then
+            export MJAEDITED_STORAGE_WARNED=1
+            echo -e "\e[33m[!] Running from external storage: $cmd_path\e[0m" >&2
+            echo -e "\e[33m    If direct execution fails (noexec), run it with an interpreter (e.g. bash file.sh, python file.py) or copy it to ~/.\e[0m" >&2
+        fi
     fi
 }
 

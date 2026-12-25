@@ -475,13 +475,13 @@ export default async function openFile(file, options = {}) {
 		if (fileInfo.length * 0.000001 > settings.maxFileSize) {
 			if (options.external)
 				throw Object.assign(new Error("File too large"), { filename: name });
-			return alert(
-				strings.error,
-				strings["file too large"].replace(
-					"{size}",
-					settings.maxFileSize + "MB",
-				),
+			const proceed = await confirm(
+				strings.warning,
+				(
+					strings["file too large warning"] || strings["file too large"]
+				).replace("{size}", settings.maxFileSize + "MB"),
 			);
+			if (!proceed || signal?.aborted) return;
 		}
 
 		if (
