@@ -35,7 +35,7 @@ You can get mja-edited Editor from popular platforms:
 
 [<img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" alt="Get it on Google Play" height="60">](https://play.google.com/store/apps/details?id=com.mjaedited.appfree)
 
-You can also download the latest test build directly from the [debug APK release](https://github.com/mrjeffagency/mja-edited/releases/tag/v1.13.9-debug).
+You can also download the latest test build directly from the [debug APK release](https://github.com/mrjeffagency/mja-edited/releases/tag/v1.13.10-debug).
 
 ### F-Droid
 

@@ -8,7 +8,7 @@ on:
       release_tag:
         description: Release tag that contains the APK
         required: true
-        default: v1.13.9-debug
+        default: v1.13.10-debug
       apk_name:
         description: APK asset name in that release
         required: true

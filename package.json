@@ -1,8 +1,8 @@
 {
   "name": "mja-edited",
   "displayName": "mja-edited",
-  "version": "1.13.9",
-  "versionCode": 1030,
+  "version": "1.13.10",
+  "versionCode": 1031,
   "androidPackageId": "com.mjaedited.app",
   "appleAppId": "app.mjaedited",
   "description": "Powerful code editor and terminal for iOS and Android",
