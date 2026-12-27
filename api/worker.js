@@ -356,21 +356,72 @@ async function readZipEntry(buffer, matches) {
 	return null;
 }
 
-async function readZipJson(downloadUrl, filename) {
+async function readZipTextEntries(downloadUrl, names) {
 	const response = await fetch(downloadUrl, {
 		headers: { "user-agent": "mja-edited-api" },
 	});
 	if (!response.ok) return null;
 	const buffer = await response.arrayBuffer();
-	const entry = await readZipEntry(
-		buffer,
-		(name) => name === filename || name.endsWith(`/${filename}`),
-	);
-	if (!entry) return null;
+	const wanted = new Set(names.filter(Boolean));
+	const found = {};
+	const view = new DataView(buffer);
+	let eocd = -1;
+	const stop = Math.max(0, view.byteLength - 65557);
+	for (let offset = view.byteLength - 22; offset >= stop; offset--) {
+		if (view.getUint32(offset, true) === ZIP_EOCD_SIGNATURE) {
+			eocd = offset;
+			break;
+		}
+	}
+	if (eocd < 0) return found;
+	const total = view.getUint16(eocd + 10, true);
+	let offset = view.getUint32(eocd + 16, true);
+	for (let index = 0; index < total && wanted.size > 0; index++) {
+		if (offset + 46 > view.byteLength) return found;
+		if (view.getUint32(offset, true) !== ZIP_CENTRAL_SIGNATURE) return found;
+		const method = view.getUint16(offset + 10, true);
+		const compressedSize = view.getUint32(offset + 20, true);
+		const nameLength = view.getUint16(offset + 28, true);
+		const extraLength = view.getUint16(offset + 30, true);
+		const commentLength = view.getUint16(offset + 32, true);
+		const localOffset = view.getUint32(offset + 42, true);
+		const name = new TextDecoder().decode(
+			new Uint8Array(buffer, offset + 46, nameLength),
+		);
+		const matched = [...wanted].find((n) => name === n || name.endsWith(`/${n}`));
+		if (matched) {
+			const localNameLength = view.getUint16(localOffset + 26, true);
+			const localExtraLength = view.getUint16(localOffset + 28, true);
+			const start = localOffset + 30 + localNameLength + localExtraLength;
+			const data = buffer.slice(start, start + compressedSize);
+			const bytes =
+				method === 0 ? new Uint8Array(data) : await inflateZipEntry(data);
+			found[matched] = new TextDecoder().decode(bytes);
+			wanted.delete(matched);
+		}
+		offset += 46 + nameLength + extraLength + commentLength;
+	}
+	return found;
+}
+
+async function readZipJson(downloadUrl, filename) {
+	const entries = await readZipTextEntries(downloadUrl, [filename]);
+	const text = entries && entries[filename];
+	if (!text) return null;
 	try {
-		return JSON.parse(new TextDecoder().decode(entry.bytes));
+		return JSON.parse(text);
 	} catch {
 		return null;
+	}
+}
+
+async function fetchText(url) {
+	try {
+		const response = await fetch(url, { headers: { "user-agent": "mja-edited-api" } });
+		if (!response.ok) return "";
+		return await response.text();
+	} catch {
+		return "";
 	}
 }
 
@@ -384,13 +435,30 @@ async function fetchPluginJsonFromZipUrl(downloadUrl) {
 		if (response.ok) {
 			const payload = await response.json().catch(() => null);
 			if (payload && typeof payload === "object" && payload.id) {
-				return { payload, base, source: "folder" };
+				const readmeName = payload.readme && !/^https?:/i.test(payload.readme) ? String(payload.readme).replace(/^\/+/, "") : "";
+				const changelogName = payload.changelogs && !/^https?:/i.test(payload.changelogs) ? String(payload.changelogs).replace(/^\/+/, "") : "";
+				const [readme, changelogs] = await Promise.all([
+					readmeName ? fetchText(`${base}/${readmeName}`) : Promise.resolve(""),
+					changelogName ? fetchText(`${base}/${changelogName}`) : Promise.resolve(""),
+				]);
+				return { payload, base, source: "folder", readme, changelogs };
 			}
 		}
 	}
-	const payload = await readZipJson(downloadUrl, "plugin.json");
+	const entries = await readZipTextEntries(downloadUrl, ["plugin.json"]);
+	const pluginText = entries && entries["plugin.json"];
+	if (!pluginText) return null;
+	let payload = null;
+	try { payload = JSON.parse(pluginText); } catch { return null; }
 	if (!payload || typeof payload !== "object" || !payload.id) return null;
-	return { payload, base, source: "zip" };
+	const names = [];
+	if (payload.readme && !/^https?:/i.test(payload.readme)) names.push(String(payload.readme).replace(/^\/+/, ""));
+	if (payload.changelogs && !/^https?:/i.test(payload.changelogs)) names.push(String(payload.changelogs).replace(/^\/+/, ""));
+	let docs = {};
+	if (names.length) docs = (await readZipTextEntries(downloadUrl, names)) || {};
+	const readmeName = payload.readme && !/^https?:/i.test(payload.readme) ? String(payload.readme).replace(/^\/+/, "") : "";
+	const changelogName = payload.changelogs && !/^https?:/i.test(payload.changelogs) ? String(payload.changelogs).replace(/^\/+/, "") : "";
+	return { payload, base, source: "zip", readme: (readmeName && docs[readmeName]) || "", changelogs: (changelogName && docs[changelogName]) || "" };
 }
 
 function completePluginFromPayload(payload, downloadUrl, found, origin) {
@@ -409,6 +477,12 @@ function completePluginFromPayload(payload, downloadUrl, found, origin) {
 	}
 	if (relative(plugin.changelogs) && found.source === "folder" && found.base) {
 		plugin.changelogsUrl = `${found.base}/${String(plugin.changelogs).replace(/^\/+/, "")}`;
+	}
+	if (found.readme) {
+		plugin.description = String(found.readme);
+	}
+	if (found.changelogs) {
+		plugin.changelogs = String(found.changelogs);
 	}
 	return plugin;
 }
