@@ -23,7 +23,7 @@ https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mja.builder.zip
 ```
 
-## Plugins (30)
+## Plugins (31)
 
 | Plugin | Version | Author | URL to send |
 | --- | --- | --- | --- |
@@ -50,6 +50,7 @@ https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/
 | Avoid AI Writing (`mrjeffagency.avoid-ai-writing`) | 3.40.9 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.avoid-ai-writing.zip` |
 | Live Share URL (`mrjeffagency.liveshare`) | 1.0.4 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/liveshare-workersdev-plugin-1.0.zip` |
 | LocalAI (`mrjeffagency.localai`) | 1.6.0 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.localai.zip` |
+| Local Web View (`mrjeffagency.localwebview`) | 1.5.0 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.localwebview.zip` |
 | MJA-AI (`MrJeffAgency.MJA_AI`) | 1.6.0 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/MrJeffAgency.MJA_AI.zip` |
 | Notes (`mrjeffagency.notes`) | 1.2.0 | MrJeffAgency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.notes/mrjeffagency.notes.zip` |
 | PHP Workstation (`mrjeffagency.phpworkstation`) | 1.1.3 | mrjeffagency | `https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.phpworkstation.zip` |
@@ -84,6 +85,7 @@ https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.avoid-ai-writing.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/liveshare-workersdev-plugin-1.0.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.localai.zip
+https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.localwebview.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/MrJeffAgency.MJA_AI.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.notes/mrjeffagency.notes.zip
 https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/mrjeffagency.phpworkstation.zip
