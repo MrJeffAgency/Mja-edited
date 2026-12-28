@@ -2,9 +2,10 @@
 # Publish a plugin to the Mja-edited store (Cloudflare Worker admin API).
 #   Usage:  sh publish-mjaedited.sh /path/to/plugin.zip [download-url]
 #
-# - Reads plugin.json from the zip and registers/updates it in the Mja-edited catalog.
-# - If download-url is omitted, uses the plugin's existing "download" from plugin.json,
-#   or you will be asked.
+# - Reads plugin.json (and readme/changelog content) from the zip and registers/updates it.
+# - If download-url is omitted, uses plugin.json "download"; otherwise auto-derives:
+#     https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins/<zip-name>
+#   (override base with $MJA_RAW_BASE). The zip must already be hosted at that URL.
 # - Your admin token is read from $MJA_ADMIN_TOKEN, or from ~/.mjaedited_key, or asked for (hidden).
 # Never paste the token into chats or commit it to GitHub.
 
@@ -33,10 +34,11 @@ else
 fi
 [ -n "$KEY" ] || { echo "Missing admin token."; exit 1; }
 
-PAYLOAD=$(python3 - "$ZIP" "$DOWNLOAD_URL" <<'PY'
-import json, sys, zipfile
+PAYLOAD=$(python3 - "$ZIP" "$DOWNLOAD_URL" "$MJA_RAW_BASE" <<'PY'
+import json, os, sys, zipfile
 zip_path = sys.argv[1]
 download = sys.argv[2] if len(sys.argv) > 2 else ""
+raw_base = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] else "https://raw.githubusercontent.com/MrJeffAgency/Mja-edited/main/api/Plug/plugins"
 with zipfile.ZipFile(zip_path) as z:
     names = z.namelist()
     name = "plugin.json" if "plugin.json" in names else next((n for n in names if n.endswith("/plugin.json") or n.endswith("plugin.json")), None)
@@ -65,8 +67,9 @@ with zipfile.ZipFile(zip_path) as z:
 if download:
     plugin["download"] = download
 if not plugin.get("download"):
-    print("ERROR: download URL missing. Pass it as the 2nd argument or set download in plugin.json.", file=sys.stderr)
-    sys.exit(3)
+    base_name = os.path.basename(zip_path)
+    plugin["download"] = raw_base.rstrip("/") + "/" + base_name
+    print("INFO: using download URL " + plugin["download"], file=sys.stderr)
 print(json.dumps(plugin, ensure_ascii=False))
 PY
 ) || exit $?
